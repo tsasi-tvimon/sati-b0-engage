@@ -7,7 +7,6 @@
   <style>
     /* =========================================================
        DESIGN TOKENS: STRICT PINK / PURPLE / SKY-BLUE / WHITE
-       (No orange, gold, yellow, brown, or beige anywhere)
        ========================================================= */
     :root {
       --pink-primary: #FF6FAF;
@@ -33,11 +32,10 @@
       --radius-md: 16px;
       --radius-sm: 12px;
 
-      --shadow-soft: 0 12px 32px rgba(185, 142, 255, 0.18), 0 4px 12px rgba(255, 111, 175, 0.12);
+      --shadow-soft: 0 12px 32px rgba(185, 142, 255, 0.2), 0 4px 12px rgba(255, 111, 175, 0.14);
       --shadow-card: 0 8px 20px rgba(185, 142, 255, 0.14);
-      --shadow-btn: 0 6px 0 rgba(214, 78, 144, 0.35), 0 10px 20px rgba(255, 111, 175, 0.25);
+      --shadow-btn: 0 6px 0 rgba(214, 78, 144, 0.35), 0 10px 20px rgba(255, 111, 175, 0.28);
       --shadow-btn-blue: 0 6px 0 rgba(70, 152, 214, 0.32), 0 10px 20px rgba(110, 200, 255, 0.25);
-      --shadow-btn-purple: 0 6px 0 rgba(132, 92, 214, 0.32), 0 10px 20px rgba(185, 142, 255, 0.25);
 
       --font-thai: 'Sukhumvit Set', 'Thonburi', 'Sarabun', 'Prompt', 'Kanit', 'Noto Sans Thai', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     }
@@ -56,12 +54,33 @@
       font-family: var(--font-thai);
       color: var(--ink-dark);
       background:
-        radial-gradient(circle at 12% 14%, rgba(255, 158, 202, 0.32) 0%, transparent 42%),
-        radial-gradient(circle at 88% 18%, rgba(110, 200, 255, 0.28) 0%, transparent 44%),
-        radial-gradient(circle at 50% 92%, rgba(185, 142, 255, 0.24) 0%, transparent 48%),
+        radial-gradient(circle at 12% 14%, rgba(255, 158, 202, 0.34) 0%, transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(110, 200, 255, 0.30) 0%, transparent 44%),
+        radial-gradient(circle at 50% 92%, rgba(185, 142, 255, 0.26) 0%, transparent 48%),
         linear-gradient(160deg, var(--pink-bg) 0%, var(--purple-bg) 52%, var(--blue-bg) 100%);
       background-attachment: fixed;
       line-height: 1.55;
+    }
+
+    /* Ambient Floating Background Bubbles */
+    .bg-particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .bg-bubble {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.35;
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(105vh) scale(0.8); opacity: 0; }
+      15% { opacity: 0.38; }
+      85% { opacity: 0.38; }
+      100% { transform: translateY(-15vh) scale(1.15); opacity: 0; }
     }
 
     button {
@@ -86,10 +105,11 @@
       margin: 0 auto;
       padding: 14px 14px 36px;
       position: relative;
+      z-index: 1;
     }
 
     .topbar {
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 2px solid var(--pink-soft);
@@ -188,6 +208,12 @@
       background: var(--pink-soft);
     }
 
+    .ctrl-btn.sound-on {
+      background: var(--blue-bg);
+      border-color: var(--blue-primary);
+      color: #2B7CB8;
+    }
+
     .ctrl-btn svg {
       width: 16px;
       height: 16px;
@@ -237,15 +263,15 @@
     .step-pill.active {
       background: linear-gradient(135deg, var(--pink-primary), var(--purple-primary));
       color: var(--white);
-      box-shadow: 0 4px 12px rgba(255, 111, 175, 0.3);
-      transform: scale(1.02);
+      box-shadow: 0 4px 12px rgba(255, 111, 175, 0.35);
+      transform: scale(1.03);
     }
 
     /* =========================================================
        MAIN STAGE & SCENE TRANSITIONS
        ========================================================= */
     .stage-card {
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(10px);
       border: 2.5px solid var(--pink-soft);
       border-radius: var(--radius-xl);
@@ -257,7 +283,7 @@
 
     .scene {
       display: none;
-      animation: sceneEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: sceneEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     .scene.active {
@@ -265,14 +291,8 @@
     }
 
     @keyframes sceneEnter {
-      from {
-        opacity: 0;
-        transform: translateY(14px) scale(0.985);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
+      from { opacity: 0; transform: translateY(16px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .mission-header {
@@ -304,7 +324,7 @@
     }
 
     /* =========================================================
-       SATY DIALOGUE BUBBLE
+       SATY DIALOGUE BUBBLE & IDLE ANIMATION
        ========================================================= */
     .saty-box {
       display: flex;
@@ -330,6 +350,21 @@
       align-items: center;
       justify-content: center;
       overflow: hidden;
+      animation: gentleFloat 3.2s ease-in-out infinite;
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .saty-avatar-mini.happy-jump {
+      animation: happyJump 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes happyJump {
+      0%, 100% { transform: translateY(0) scale(1); }
+      45% { transform: translateY(-10px) scale(1.08); }
     }
 
     .saty-avatar-mini svg {
@@ -361,7 +396,7 @@
     }
 
     /* =========================================================
-       PRIMARY ACTION BUTTONS
+       PRIMARY ACTION BUTTONS (WITH SHIMMER)
        ========================================================= */
     .btn-primary {
       display: inline-flex;
@@ -377,15 +412,34 @@
       background: linear-gradient(135deg, var(--pink-primary) 0%, #FF4D9A 55%, var(--purple-primary) 100%);
       box-shadow: var(--shadow-btn);
       transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
+      transform: skewX(-20deg);
+      animation: btnShimmer 3.2s infinite;
+    }
+
+    @keyframes btnShimmer {
+      0%, 75% { left: -100%; }
+      100% { left: 150%; }
     }
 
     .btn-primary:hover {
-      transform: translateY(-3px) scale(1.02);
-      filter: brightness(1.04);
+      transform: translateY(-3px) scale(1.03);
+      filter: brightness(1.05);
     }
 
     .btn-primary:active {
-      transform: translateY(2px) scale(0.99);
+      transform: translateY(2px) scale(0.98);
     }
 
     .btn-secondary {
@@ -499,32 +553,55 @@
       align-items: center;
       gap: 6px;
       box-shadow: 0 6px 14px rgba(185, 142, 255, 0.12);
-      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
       cursor: pointer;
       position: relative;
     }
 
     .student-card:hover {
-      transform: translateY(-4px);
+      transform: translateY(-5px) scale(1.02);
       border-color: var(--pink-primary);
+    }
+
+    .student-card .mark-badge {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--blue-primary);
+      color: var(--white);
+      font-size: 0.78rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: scale(0);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     .student-card.user-marked {
       border-color: var(--blue-primary);
       background: linear-gradient(180deg, var(--white) 0%, var(--blue-bg) 100%);
       box-shadow: 0 0 0 3px rgba(110, 200, 255, 0.35);
+      transform: translateY(-3px);
+    }
+
+    .student-card.user-marked .mark-badge {
+      transform: scale(1);
     }
 
     .student-card.correct-highlight {
       border-color: var(--pink-primary);
       background: linear-gradient(180deg, var(--white) 0%, var(--pink-soft) 100%);
-      box-shadow: 0 0 0 4px rgba(255, 111, 175, 0.38), 0 10px 20px rgba(255, 111, 175, 0.25);
-      animation: popPulse 0.6s ease;
+      box-shadow: 0 0 0 4px rgba(255, 111, 175, 0.42), 0 12px 22px rgba(255, 111, 175, 0.28);
+      animation: popPulse 0.65s ease;
     }
 
     @keyframes popPulse {
       0% { transform: scale(1); }
-      45% { transform: scale(1.07); }
+      45% { transform: scale(1.09); }
       100% { transform: scale(1); }
     }
 
@@ -592,7 +669,7 @@
     }
 
     .choice-card:hover:not(:disabled) {
-      transform: translateY(-3px);
+      transform: translateY(-3px) scale(1.02);
       border-color: var(--pink-primary);
       background: var(--pink-bg);
     }
@@ -611,8 +688,8 @@
       border-color: var(--pink-primary);
       background: linear-gradient(135deg, var(--pink-primary), var(--purple-primary));
       color: var(--white);
-      box-shadow: 0 6px 18px rgba(255, 111, 175, 0.36);
-      transform: scale(1.03);
+      box-shadow: 0 6px 18px rgba(255, 111, 175, 0.4);
+      transform: scale(1.04);
     }
 
     @keyframes shakeX {
@@ -649,7 +726,7 @@
     }
 
     /* =========================================================
-       SCENE 2: DATA ORGANIZER MACHINE
+       SCENE 2: DATA ORGANIZER MACHINE + SCANNER BEAM
        ========================================================= */
     .mode-buttons {
       display: grid;
@@ -725,6 +802,28 @@
       justify-content: center;
       position: relative;
       overflow: hidden;
+    }
+
+    .scanner-beam {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 6px;
+      background: linear-gradient(90deg, transparent, var(--pink-primary), var(--blue-primary), transparent);
+      box-shadow: 0 0 18px var(--pink-primary);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .organizer-stage.scanning .scanner-beam {
+      animation: scanSweep 0.65s ease-out forwards;
+    }
+
+    @keyframes scanSweep {
+      0% { top: 0; opacity: 0.95; }
+      100% { top: 100%; opacity: 0; }
     }
 
     .raw-chips-grid {
@@ -902,8 +1001,24 @@
     }
 
     /* =========================================================
-       SCENE 4: OUTRO SUMMARY
+       SCENE 4: OUTRO SUMMARY + DETECTIVE BADGE
        ========================================================= */
+    .detective-badge-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: linear-gradient(135deg, var(--blue-bg), var(--purple-bg), var(--pink-bg));
+      border: 2.5px solid var(--purple-primary);
+      border-radius: 999px;
+      padding: 10px 20px;
+      margin-bottom: 16px;
+      font-weight: 900;
+      color: #7A4CE0;
+      box-shadow: 0 6px 18px rgba(185, 142, 255, 0.22);
+      animation: popPulse 0.8s ease;
+    }
+
     .outro-visual {
       display: grid;
       grid-template-columns: 1fr 1.4fr;
@@ -919,6 +1034,7 @@
     .outro-saty {
       display: flex;
       justify-content: center;
+      animation: gentleFloat 3s ease-in-out infinite;
     }
 
     .outro-saty svg {
@@ -990,7 +1106,7 @@
     }
 
     /* =========================================================
-       MODALS (HINT & COMPLETION) & SPARKLE OVERLAY
+       MODALS & CONFETTI / SPARKLE OVERLAY
        ========================================================= */
     .modal-backdrop {
       position: fixed;
@@ -1050,81 +1166,45 @@
 
     .sparkle-star {
       position: absolute;
-      animation: sparkleFloat 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: sparkleFloat 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     @keyframes sparkleFloat {
       0% { opacity: 0; transform: translate(0, 0) scale(0.3) rotate(0deg); }
-      25% { opacity: 1; }
-      100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.2) rotate(140deg); }
+      20% { opacity: 1; }
+      100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.25) rotate(220deg); }
     }
 
     /* =========================================================
-       RESPONSIVE DESIGN (TABLET & MOBILE >= 360px)
+       RESPONSIVE DESIGN
        ========================================================= */
     @media (max-width: 768px) {
-      .app-shell {
-        padding: 10px 10px 28px;
-      }
-      .stage-card {
-        padding: 16px 14px;
-        border-radius: 22px;
-      }
-      .students-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-      }
-      .choices-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .mode-buttons {
-        grid-template-columns: 1fr;
-        gap: 10px;
-      }
-      .mode-btn {
-        flex-direction: row;
-        min-height: 76px;
-        justify-content: flex-start;
-        padding: 12px 16px;
-        gap: 14px;
-      }
-      .outro-visual {
-        grid-template-columns: 1fr;
-      }
-      .step-pill {
-        font-size: 0.7rem;
-        padding: 5px 4px;
-      }
-      .saty-box {
-        flex-direction: column;
-        text-align: center;
-      }
+      .app-shell { padding: 10px 10px 28px; }
+      .stage-card { padding: 16px 14px; border-radius: 22px; }
+      .students-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .choices-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .mode-buttons { grid-template-columns: 1fr; gap: 10px; }
+      .mode-btn { flex-direction: row; min-height: 76px; justify-content: flex-start; padding: 12px 16px; gap: 14px; }
+      .outro-visual { grid-template-columns: 1fr; }
+      .step-pill { font-size: 0.7rem; padding: 5px 4px; }
+      .saty-box { flex-direction: column; text-align: center; }
     }
 
     @media (max-width: 480px) {
-      .brand-title {
-        font-size: 0.9rem;
-      }
-      .ctrl-btn {
-        padding: 6px 10px;
-        font-size: 0.8rem;
-      }
-      .mission-title {
-        font-size: 1.22rem;
-      }
-      .question-text {
-        font-size: 1.08rem;
-      }
-      .choice-card {
-        font-size: 1.05rem;
-        min-height: 56px;
-      }
+      .brand-title { font-size: 0.9rem; }
+      .ctrl-btn { padding: 6px 10px; font-size: 0.8rem; }
+      .mission-title { font-size: 1.22rem; }
+      .question-text { font-size: 1.08rem; }
+      .choice-card { font-size: 1.05rem; min-height: 56px; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Sparkle Celebration Overlay -->
+  <!-- Ambient Floating Bubbles -->
+  <div class="bg-particles" id="bgParticles" aria-hidden="true"></div>
+
+  <!-- Sparkle & Confetti Celebration Overlay -->
   <div class="sparkle-layer" id="sparkleLayer" aria-hidden="true"></div>
 
   <div class="app-shell">
@@ -1139,6 +1219,11 @@
         </div>
 
         <div class="controls-group">
+          <button type="button" class="ctrl-btn sound-on" id="btnSound" title="เปิด/ปิดเสียงเอฟเฟกต์">
+            <svg id="soundIconOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            <svg id="soundIconOff" style="display:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+            <span id="soundLabel">เสียง: เปิด</span>
+          </button>
           <button type="button" class="ctrl-btn" id="btnBack" title="ย้อนกลับ">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
             <span>ย้อนกลับ</span>
@@ -1182,10 +1267,8 @@
           <h1 class="hero-title">Food Court Detective : ภารกิจนักสืบข้อมูลแห่งโรงอาหาร</h1>
         </div>
 
-        <!-- 3D Chibi Food Court Hero SVG -->
         <div class="hero-banner" id="heroIllustration"></div>
 
-        <!-- SATY Welcome Dialogue -->
         <div class="saty-box">
           <div class="saty-avatar-mini" id="satyIntroAvatar"></div>
           <div class="saty-content">
@@ -1213,10 +1296,8 @@
           <div class="helper-note">แตะที่การ์ดนักเรียนเพื่อทำเครื่องหมายช่วยสังเกตได้นะ</div>
         </div>
 
-        <!-- 10 Chibi Student Cards Grid -->
         <div class="students-grid" id="studentsGrid"></div>
 
-        <!-- Question 1 Panel -->
         <div class="question-panel">
           <p class="question-text">ระยะเวลารอซื้ออาหารกี่นาทีที่พบมากที่สุด</p>
           <div class="choices-grid" id="m1Choices">
@@ -1247,7 +1328,6 @@
           <div class="helper-note">ลองกดสลับดูข้อมูลทั้ง 3 รูปแบบได้อย่างอิสระเลยค่ะ</div>
         </div>
 
-        <!-- 3 Big Illustrated Mode Buttons -->
         <div class="mode-buttons" id="modeButtons">
           <button type="button" class="mode-btn active explored" data-mode="raw">
             <span class="mode-check" aria-hidden="true">✓</span>
@@ -1266,10 +1346,11 @@
           </button>
         </div>
 
-        <!-- Dynamic Data Display Area -->
-        <div class="organizer-stage" id="organizerStage" aria-live="polite"></div>
+        <div class="organizer-stage" id="organizerStage" aria-live="polite">
+          <div class="scanner-beam"></div>
+          <div id="organizerContent" style="width:100%;display:flex;justify-content:center;"></div>
+        </div>
 
-        <!-- SATY Prompt -->
         <div class="saty-box">
           <div class="saty-avatar-mini" id="satyM2Avatar"></div>
           <div class="saty-content">
@@ -1293,10 +1374,8 @@
           <span class="q-counter" id="m3Counter">คำถามที่ 1/3</span>
         </div>
 
-        <!-- Dot Plot Reference Display -->
         <div class="organizer-stage" style="min-height: 220px; margin-bottom: 14px;" id="m3DotPlotStage"></div>
 
-        <!-- Sequential Questions Panel -->
         <div class="question-panel">
           <p class="question-text" id="m3QuestionText"></p>
           <div class="choices-grid" id="m3Choices"></div>
@@ -1319,6 +1398,12 @@
             <span class="mission-tag">ภารกิจสำเร็จ!</span>
             <h2 class="mission-title">สรุปการสำรวจของนักสืบข้อมูล</h2>
           </div>
+        </div>
+
+        <div class="detective-badge-banner">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="#FF6FAF"><polygon points="12,2 15,9 22,10 17,15 18,22 12,18.5 6,22 7,15 2,10 9,9"/></svg>
+          <span>ได้รับตรานักสืบข้อมูลแห่งโรงอาหาร • SATI × SATY</span>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="#6EC8FF"><polygon points="12,2 15,9 22,10 17,15 18,22 12,18.5 6,22 7,15 2,10 9,9"/></svg>
         </div>
 
         <div class="outro-visual">
@@ -1353,9 +1438,7 @@
     </main>
   </div>
 
-  <!-- =========================================================
-       HINT MODAL
-       ========================================================= -->
+  <!-- HINT MODAL -->
   <div class="modal-backdrop" id="hintModal" role="dialog" aria-modal="true" aria-labelledby="hintModalTitle">
     <div class="modal-card">
       <div class="saty-avatar-mini" style="width:86px;height:86px;margin:0 auto;" id="hintModalAvatar"></div>
@@ -1365,9 +1448,7 @@
     </div>
   </div>
 
-  <!-- =========================================================
-       COMPLETION MODAL
-       ========================================================= -->
+  <!-- COMPLETION MODAL -->
   <div class="modal-backdrop" id="finishModal" role="dialog" aria-modal="true" aria-labelledby="finishModalTitle">
     <div class="modal-card">
       <div class="saty-avatar-mini" style="width:92px;height:92px;margin:0 auto;" id="finishModalAvatar"></div>
@@ -1384,23 +1465,87 @@
   </div>
 
   <!-- =========================================================
-       JAVASCRIPT: DATA, 3D CHIBI SVG GENERATOR & GAME ENGINE
+       JAVASCRIPT: WEB AUDIO SFX ENGINE + 3D CHIBI + GAME ENGINE
        ========================================================= -->
   <script>
     (function () {
       'use strict';
 
       /* ---------------------------------------------------------
+         0. WEB AUDIO API SOUND EFFECTS ENGINE (NO EXTERNAL FILES)
+         --------------------------------------------------------- */
+      const SFX = {
+        enabled: true,
+        ctx: null,
+        init() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        },
+        playTone(freq, type, duration, vol = 0.14, delay = 0) {
+          if (!this.enabled) return;
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        },
+        pop() {
+          this.playTone(580, 'sine', 0.09, 0.13);
+          this.playTone(860, 'sine', 0.08, 0.1, 0.03);
+        },
+        click() {
+          this.playTone(460, 'triangle', 0.07, 0.11);
+        },
+        scan() {
+          this.playTone(340, 'sine', 0.12, 0.10, 0);
+          this.playTone(510, 'sine', 0.12, 0.11, 0.07);
+          this.playTone(760, 'triangle', 0.18, 0.12, 0.14);
+        },
+        hint() {
+          this.playTone(659, 'sine', 0.12, 0.11, 0);
+          this.playTone(880, 'sine', 0.18, 0.12, 0.08);
+        },
+        wrong() {
+          this.playTone(260, 'sine', 0.14, 0.12, 0);
+          this.playTone(210, 'sine', 0.18, 0.12, 0.1);
+        },
+        correct() {
+          this.playTone(523.25, 'triangle', 0.12, 0.14, 0);
+          this.playTone(659.25, 'triangle', 0.12, 0.14, 0.09);
+          this.playTone(783.99, 'triangle', 0.16, 0.15, 0.18);
+          this.playTone(1046.5, 'sine', 0.30, 0.16, 0.27);
+        },
+        fanfare() {
+          const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+          const times = [0, 0.1, 0.2, 0.32, 0.48, 0.6];
+          notes.forEach((n, i) => {
+            this.playTone(n, 'triangle', i === 5 ? 0.45 : 0.14, 0.15, times[i]);
+          });
+        }
+      };
+
+      /* ---------------------------------------------------------
          1. VERIFIED DATASET & QUESTIONS
          --------------------------------------------------------- */
       const RAW_DATA = [12, 15, 10, 18, 12, 15, 20, 12, 14, 16];
-
-      // Precomputed exact frequency map for 10..20
       const FREQ_MAP = {};
       for (let v = 10; v <= 20; v++) FREQ_MAP[v] = 0;
       RAW_DATA.forEach(v => { FREQ_MAP[v]++; });
 
-      // Mission 3 sequential questions
       const M3_QUESTIONS = [
         {
           text: 'ระยะเวลารอซื้ออาหารน้อยที่สุดคือเท่าใด',
@@ -1447,16 +1592,36 @@
          2. GAME STATE
          --------------------------------------------------------- */
       const state = {
-        scene: 0,           // 0, 1, 2, 3, 4
+        scene: 0,
         m1Solved: false,
-        m2Mode: 'raw',      // 'raw' | 'dot' | 'stem'
+        m2Mode: 'raw',
         m2Explored: { raw: true, dot: false, stem: false },
-        m3Index: 0,         // 0, 1, 2
+        m3Index: 0,
         m3Solved: [false, false, false]
       };
 
       /* ---------------------------------------------------------
-         3. 3D CHIBI KOREAN-STYLE SVG GENERATORS (STRICT PALETTE)
+         3. AMBIENT PARTICLES
+         --------------------------------------------------------- */
+      function initAmbientParticles() {
+        const container = document.getElementById('bgParticles');
+        const colors = ['#FF9ECA', '#B98EFF', '#6EC8FF', '#FFD6EA'];
+        for (let i = 0; i < 14; i++) {
+          const b = document.createElement('div');
+          b.className = 'bg-bubble';
+          const size = 18 + Math.random() * 44;
+          b.style.width = size + 'px';
+          b.style.height = size + 'px';
+          b.style.left = Math.random() * 100 + '%';
+          b.style.background = colors[i % colors.length];
+          b.style.animationDuration = (12 + Math.random() * 14) + 's';
+          b.style.animationDelay = (-Math.random() * 15) + 's';
+          container.appendChild(b);
+        }
+      }
+
+      /* ---------------------------------------------------------
+         4. 3D CHIBI SVG GENERATORS
          --------------------------------------------------------- */
       function createSatySVG(mood = 'happy', fullBody = false) {
         const uid = 's' + Math.random().toString(36).slice(2, 7);
@@ -1498,27 +1663,16 @@
                 <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#B98EFF" flood-opacity="0.28"/>
               </filter>
             </defs>
-
             <g filter="url(#${uid}_shadow)">
-              <!-- Back Hair -->
               <path d="M 44 92 C 36 132, 46 164, 68 172 L 132 172 C 154 164, 164 132, 156 92 C 152 44, 132 22, 100 22 C 68 22, 48 44, 44 92 Z" fill="url(#${uid}_hair)"/>
-
-              <!-- Korean School Uniform Torso -->
               <path d="M 64 146 Q 100 134 136 146 L 146 208 Q 100 218 54 208 Z" fill="url(#${uid}_uni)" stroke="#CBEBFF" stroke-width="2.5"/>
-              <!-- Sailor/Korean Collar -->
               <path d="M 74 144 L 100 166 L 126 144 L 136 154 L 100 182 L 64 154 Z" fill="#CBEBFF"/>
               <path d="M 68 154 L 100 179 L 132 154" fill="none" stroke="#6EC8FF" stroke-width="2.5" stroke-linecap="round"/>
-              <!-- Pink Ribbon -->
               <path d="M 100 166 L 86 158 L 88 174 Z M 100 166 L 114 158 L 112 174 Z" fill="url(#${uid}_ribbon)"/>
               <circle cx="100" cy="166" r="5" fill="#FF6FAF"/>
-
-              <!-- Head (3D Chibi) -->
               <ellipse cx="100" cy="94" rx="46" ry="43" fill="url(#${uid}_skin)"/>
-              <!-- Soft Pink Blush -->
               <ellipse cx="73" cy="104" rx="9" ry="5" fill="#FF9ECA" opacity="0.55"/>
               <ellipse cx="127" cy="104" rx="9" ry="5" fill="#FF9ECA" opacity="0.55"/>
-
-              <!-- Glossy Eyes -->
               <ellipse cx="81" cy="94" rx="8.5" ry="10.5" fill="#3B254E"/>
               <ellipse cx="119" cy="94" rx="8.5" ry="10.5" fill="#3B254E"/>
               <ellipse cx="81" cy="97" rx="5.5" ry="5.5" fill="#B98EFF" opacity="0.65"/>
@@ -1527,19 +1681,10 @@
               <circle cx="116" cy="90" r="3.4" fill="#FFFFFF"/>
               <circle cx="84" cy="98" r="1.6" fill="#FFFFFF"/>
               <circle cx="122" cy="98" r="1.6" fill="#FFFFFF"/>
-
-              <!-- Mouth -->
               <path d="${mouthPath}" fill="${mouthFill}" stroke="#D93A86" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-
-              <!-- Front Bangs -->
               <path d="M 52 84 C 52 46, 72 28, 100 28 C 128 28, 148 46, 148 84 C 142 66, 132 58, 124 76 C 118 56, 106 54, 100 74 C 94 54, 82 56, 76 76 C 68 58, 58 66, 52 84 Z" fill="url(#${uid}_hair)"/>
-              <!-- Hair Gloss Highlight -->
               <path d="M 70 46 Q 100 34 130 46" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity="0.55"/>
-
-              <!-- Sky-Blue Star Hairclip -->
               <polygon points="134,50 137,57 145,58 139,63 141,70 134,66 127,70 129,63 123,58 131,57" fill="url(#${uid}_star)" stroke="#FFFFFF" stroke-width="1.5"/>
-
-              <!-- Mini Magnifying Glass in Hand (Full Body) -->
               ${fullBody ? `
                 <g transform="translate(132, 134) rotate(-18)">
                   <rect x="13" y="28" width="8" height="24" rx="4" fill="#B98EFF"/>
@@ -1577,26 +1722,18 @@
                 <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#B98EFF" flood-opacity="0.22"/>
               </filter>
             </defs>
-
-            <!-- Background Wall & Floor -->
             <rect width="880" height="310" fill="url(#fcWall)"/>
             <rect y="232" width="880" height="78" fill="#F4EEFF"/>
             <line x1="0" y1="232" x2="880" y2="232" stroke="#E5D4FF" stroke-width="3"/>
-
-            <!-- Soft Decorative Clouds / Bubbles -->
             <circle cx="90" cy="52" r="28" fill="#FFFFFF" opacity="0.7"/>
             <circle cx="810" cy="48" r="34" fill="#FFFFFF" opacity="0.65"/>
-
-            <!-- Food Court Counter Booth -->
             <g filter="url(#fcShadow)">
               <rect x="64" y="74" width="490" height="162" rx="22" fill="#FFFFFF" stroke="#FFD6EA" stroke-width="3"/>
-              <!-- Awning Stripes -->
               <path d="M 56 74 Q 56 44 86 44 L 532 44 Q 562 44 562 74 L 562 96 L 56 96 Z" fill="url(#fcAwning1)"/>
               <rect x="116" y="44" width="52" height="52" fill="#FFFFFF" opacity="0.85"/>
               <rect x="220" y="44" width="52" height="52" fill="url(#fcAwning2)"/>
               <rect x="324" y="44" width="52" height="52" fill="#FFFFFF" opacity="0.85"/>
               <rect x="428" y="44" width="52" height="52" fill="url(#fcAwning2)"/>
-              <!-- Scalloped Bottom of Awning -->
               <g fill="#FF6FAF">
                 <circle cx="86" cy="96" r="14"/>
                 <circle cx="142" cy="96" r="14" fill="#FFFFFF"/>
@@ -1608,14 +1745,10 @@
                 <circle cx="454" cy="96" r="14" fill="#6EC8FF"/>
                 <circle cx="510" cy="96" r="14"/>
               </g>
-
-              <!-- Menu Board -->
               <rect x="112" y="114" width="166" height="52" rx="12" fill="#3B254E"/>
               <text x="195" y="138" text-anchor="middle" fill="#FFD6EA" font-size="14" font-weight="800" font-family="sans-serif">SATI FOOD COURT</text>
               <rect x="132" y="148" width="46" height="7" rx="3.5" fill="#FF9ECA"/>
               <rect x="188" y="148" width="70" height="7" rx="3.5" fill="#6EC8FF"/>
-
-              <!-- Wall Clock (Lunchtime 12:15) -->
               <g transform="translate(340, 140)">
                 <circle cx="0" cy="0" r="28" fill="#FFFFFF" stroke="#B98EFF" stroke-width="5"/>
                 <circle cx="0" cy="0" r="22" fill="#EEF9FF"/>
@@ -1623,17 +1756,13 @@
                 <line x1="0" y1="0" x2="12" y2="4" stroke="#FF6FAF" stroke-width="2.8" stroke-linecap="round"/>
                 <circle cx="0" cy="0" r="3.5" fill="#FF6FAF"/>
               </g>
-
-              <!-- Counter Desk & Cute Food Trays -->
               <rect x="64" y="176" width="490" height="60" rx="14" fill="url(#fcCounter)" stroke="#B98EFF" stroke-width="2.5"/>
-              <!-- Tray 1 -->
               <g transform="translate(115, 160)">
                 <rect x="0" y="10" width="66" height="14" rx="7" fill="#FF9ECA"/>
                 <circle cx="22" cy="8" r="10" fill="#FFFFFF" stroke="#FF6FAF" stroke-width="2"/>
                 <circle cx="22" cy="8" r="5" fill="#FF6FAF"/>
                 <rect x="42" y="-2" width="14" height="16" rx="4" fill="#6EC8FF"/>
               </g>
-              <!-- Tray 2 -->
               <g transform="translate(410, 160)">
                 <rect x="0" y="10" width="66" height="14" rx="7" fill="#6EC8FF"/>
                 <ellipse cx="26" cy="8" rx="14" ry="8" fill="#FFFFFF" stroke="#B98EFF" stroke-width="2"/>
@@ -1641,18 +1770,12 @@
                 <rect x="46" y="0" width="12" height="14" rx="4" fill="#FF9ECA"/>
               </g>
             </g>
-
-            <!-- Queuing Chibi Students (3 Cute Silhouettes/Characters) -->
             ${createMiniQueueStudent(160, 206, '#6EC8FF', '#FF9ECA')}
             ${createMiniQueueStudent(260, 206, '#B98EFF', '#CBEBFF')}
             ${createMiniQueueStudent(360, 206, '#FF6FAF', '#E5D4FF')}
-
-            <!-- SATY Standing on Right Side -->
             <g transform="translate(615, 58) scale(1.12)">
               ${createSatySVG('happy', true)}
             </g>
-
-            <!-- Floating Sparkle Stars -->
             <polygon points="602,90 606,99 616,100 608,107 610,116 602,111 594,116 596,107 588,100 598,99" fill="#FF6FAF"/>
             <polygon points="824,108 827,114 834,115 829,120 830,126 824,123 818,126 819,120 814,115 821,114" fill="#6EC8FF"/>
             <polygon points="582,190 584,195 590,196 586,200 587,205 582,202 577,205 578,200 574,196 580,195" fill="#B98EFF"/>
@@ -1696,14 +1819,10 @@
             <circle cx="50" cy="50" r="46" fill="#FFFFFF" stroke="#E5D4FF" stroke-width="2.5"/>
             ${hasTwinBuns ? `<circle cx="23" cy="30" r="10" fill="${hair}"/><circle cx="77" cy="30" r="10" fill="${hair}"/>` : ''}
             <path d="M 24 48 C 24 22, 76 22, 76 48 L 76 64 L 24 64 Z" fill="${hair}"/>
-            <!-- Torso -->
             <path d="M 26 88 C 28 70, 72 70, 74 88 Z" fill="${shirt}" stroke="#CBEBFF" stroke-width="2"/>
-            <!-- Head -->
             <ellipse cx="50" cy="50" rx="23" ry="21" fill="url(#sk${index})"/>
-            <!-- Bangs -->
             <path d="M 27 45 C 28 28, 72 28, 73 45 C 65 36, 57 38, 50 44 C 43 38, 35 36, 27 45 Z" fill="${hair}"/>
             ${hasClip ? `<rect x="60" y="34" width="9" height="4" rx="2" fill="#6EC8FF"/>` : ''}
-            <!-- Eyes & Blush -->
             <circle cx="41" cy="51" r="3.4" fill="#3B254E"/>
             <circle cx="59" cy="51" r="3.4" fill="#3B254E"/>
             <circle cx="40" cy="49.8" r="1.2" fill="#FFFFFF"/>
@@ -1711,7 +1830,6 @@
             <ellipse cx="35" cy="56" rx="4" ry="2.2" fill="#FF9ECA" opacity="0.6"/>
             <ellipse cx="65" cy="56" rx="4" ry="2.2" fill="#FF9ECA" opacity="0.6"/>
             <path d="M 46 58 Q 50 62 54 58" fill="none" stroke="#D93A86" stroke-width="2.2" stroke-linecap="round"/>
-            <!-- Mini Food Tray -->
             <rect x="30" y="76" width="40" height="8" rx="4" fill="${tray}"/>
             <circle cx="44" cy="74" r="5" fill="#FFFFFF" stroke="${tray}" stroke-width="1.5"/>
             <rect x="55" y="69" width="7" height="8" rx="2" fill="#6EC8FF"/>
@@ -1768,7 +1886,7 @@
       }
 
       /* ---------------------------------------------------------
-         4. DOT PLOT & STEM-AND-LEAF RENDERERS
+         5. DOT PLOT & STEM-AND-LEAF RENDERERS
          --------------------------------------------------------- */
       function renderDotPlotHTML(highlightValues = [], compact = false) {
         const w = 660;
@@ -1816,7 +1934,6 @@
                   <stop offset="100%" stop-color="#B98EFF"/>
                 </radialGradient>
               </defs>
-              <!-- Number Line -->
               <line x1="${padX - 18}" y1="${axisY}" x2="${w - padX + 18}" y2="${axisY}" stroke="#7A4CE0" stroke-width="3.5" stroke-linecap="round"/>
               ${ticksSVG}
               ${dotsSVG}
@@ -1845,10 +1962,7 @@
             <div class="stemleaf-card">
               <table class="stemleaf-table" aria-label="แผนภาพต้น–ใบแสดงระยะเวลารอซื้ออาหาร">
                 <thead>
-                  <tr>
-                    <th>ลำต้น</th>
-                    <th>ใบ</th>
-                  </tr>
+                  <tr><th>ลำต้น</th><th>ใบ</th></tr>
                 </thead>
                 <tbody>
                   <tr>
@@ -1891,46 +2005,48 @@
       }
 
       /* ---------------------------------------------------------
-         5. SPARKLE CELEBRATION EFFECT
+         6. CONFETTI & SPARKLE CELEBRATION EFFECT
          --------------------------------------------------------- */
-      function burstSparkles() {
+      function burstSparkles(count = 28) {
         const layer = document.getElementById('sparkleLayer');
         const colors = ['#FF6FAF', '#B98EFF', '#6EC8FF', '#FF9ECA', '#FFFFFF'];
         const cx = window.innerWidth / 2;
         const cy = window.innerHeight / 2.2;
 
-        for (let i = 0; i < 18; i++) {
+        for (let i = 0; i < count; i++) {
           const el = document.createElement('div');
           el.className = 'sparkle-star';
-          const angle = (Math.PI * 2 * i) / 18 + (Math.random() - 0.5) * 0.3;
-          const dist = 90 + Math.random() * 140;
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+          const dist = 100 + Math.random() * 190;
           const tx = Math.cos(angle) * dist + 'px';
           const ty = Math.sin(angle) * dist + 'px';
-          const size = 16 + Math.random() * 16;
+          const size = 14 + Math.random() * 16;
           const color = colors[i % colors.length];
 
           el.style.left = cx + 'px';
           el.style.top = cy + 'px';
           el.style.setProperty('--tx', tx);
           el.style.setProperty('--ty', ty);
-          el.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${color}"><polygon points="12,2 15,9 22,10 17,15 18,22 12,18.5 6,22 7,15 2,10 9,9"/></svg>`;
+
+          if (i % 2 === 0) {
+            el.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${color}"><polygon points="12,2 15,9 22,10 17,15 18,22 12,18.5 6,22 7,15 2,10 9,9"/></svg>`;
+          } else {
+            el.innerHTML = `<div style="width:${size * 0.7}px;height:${size * 0.45}px;border-radius:4px;background:${color};"></div>`;
+          }
           layer.appendChild(el);
-          setTimeout(() => el.remove(), 1200);
+          setTimeout(() => el.remove(), 1300);
         }
       }
 
       /* ---------------------------------------------------------
-         6. NAVIGATION & SCENE RENDERING
+         7. NAVIGATION & SCENE RENDERING
          --------------------------------------------------------- */
       function goToScene(num) {
         state.scene = num;
-
-        // Toggle active scene
         for (let i = 0; i <= 4; i++) {
           document.getElementById('scene' + i).classList.toggle('active', i === num);
         }
 
-        // Update Progress Bar
         document.querySelectorAll('#progressSteps .step-pill').forEach(pill => {
           const s = Number(pill.dataset.step);
           pill.classList.remove('active', 'done');
@@ -1938,26 +2054,22 @@
           else if (s < num) pill.classList.add('done');
         });
 
-        // Update Back Button state
         document.getElementById('btnBack').disabled = (num === 0);
 
-        if (num === 2) {
-          renderOrganizerMode(state.m2Mode);
-        }
-        if (num === 3) {
-          renderMission3Question();
-        }
+        if (num === 2) renderOrganizerMode(state.m2Mode, false);
+        if (num === 3) renderMission3Question();
 
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
       /* ---------------------------------------------------------
-         7. MISSION 1 LOGIC
+         8. MISSION 1 LOGIC
          --------------------------------------------------------- */
       function buildMission1Cards() {
         const grid = document.getElementById('studentsGrid');
         grid.innerHTML = RAW_DATA.map((time, idx) => `
           <button type="button" class="student-card" data-time="${time}" aria-label="นักเรียนคนที่ ${idx + 1} เวลารอ ${time} นาที">
+            <span class="mark-badge" aria-hidden="true">✓</span>
             <div class="student-avatar">${createStudentAvatarSVG(idx)}</div>
             <span class="student-label">คนที่ ${idx + 1}</span>
             <span class="student-time-badge">${time} นาที</span>
@@ -1966,6 +2078,7 @@
 
         grid.querySelectorAll('.student-card').forEach(card => {
           card.addEventListener('click', () => {
+            SFX.pop();
             card.classList.toggle('user-marked');
           });
         });
@@ -1975,32 +2088,34 @@
         const choices = document.querySelectorAll('#m1Choices .choice-card');
         const fb = document.getElementById('m1Feedback');
         const fbText = document.getElementById('m1FeedbackText');
+        const fbAv = document.getElementById('m1FeedbackAvatar');
         const nextWrap = document.getElementById('m1NextWrap');
 
         choices.forEach(btn => {
           btn.addEventListener('click', () => {
             if (state.m1Solved) return;
             const val = btn.dataset.val;
-
             choices.forEach(c => c.classList.remove('is-wrong'));
 
             if (val === '12') {
               state.m1Solved = true;
+              SFX.correct();
               btn.classList.add('is-correct');
               choices.forEach(c => { if (c !== btn) c.disabled = true; });
 
-              // Highlight the three 12-minute student cards
               document.querySelectorAll('#studentsGrid .student-card').forEach(card => {
-                if (card.dataset.time === '12') {
-                  card.classList.add('correct-highlight');
-                }
+                if (card.dataset.time === '12') card.classList.add('correct-highlight');
               });
 
               fb.className = 'feedback-box show encourage';
               fbText.textContent = 'ถูกต้องเลยค่ะ! ระยะเวลารอ 12 นาที ปรากฏซ้ำมากที่สุดถึง 3 คนเลยนะคะ';
+              fbAv.classList.remove('happy-jump');
+              void fbAv.offsetWidth;
+              fbAv.classList.add('happy-jump');
               nextWrap.style.display = 'flex';
-              burstSparkles();
+              burstSparkles(30);
             } else {
+              SFX.wrong();
               btn.classList.add('is-wrong');
               fb.className = 'feedback-box show hint';
               fbText.textContent = 'ลองสังเกตตัวเลขที่ปรากฏซ้ำกันอีกครั้งนะคะ';
@@ -2010,11 +2125,13 @@
       }
 
       /* ---------------------------------------------------------
-         8. MISSION 2 LOGIC
+         9. MISSION 2 LOGIC (WITH SCANNER BEAM)
          --------------------------------------------------------- */
-      function renderOrganizerMode(mode) {
+      function renderOrganizerMode(mode, withSound = true) {
         state.m2Mode = mode;
         state.m2Explored[mode] = true;
+
+        if (withSound) SFX.scan();
 
         document.querySelectorAll('#modeButtons .mode-btn').forEach(btn => {
           const m = btn.dataset.mode;
@@ -2023,17 +2140,19 @@
         });
 
         const stage = document.getElementById('organizerStage');
-        if (mode === 'raw') {
-          stage.innerHTML = renderRawChipsHTML();
-        } else if (mode === 'dot') {
-          stage.innerHTML = renderDotPlotHTML([], false);
-        } else if (mode === 'stem') {
-          stage.innerHTML = renderStemLeafHTML(false);
-        }
+        const content = document.getElementById('organizerContent');
+
+        stage.classList.remove('scanning');
+        void stage.offsetWidth;
+        stage.classList.add('scanning');
+
+        if (mode === 'raw') content.innerHTML = renderRawChipsHTML();
+        else if (mode === 'dot') content.innerHTML = renderDotPlotHTML([], false);
+        else if (mode === 'stem') content.innerHTML = renderStemLeafHTML(false);
       }
 
       /* ---------------------------------------------------------
-         9. MISSION 3 LOGIC
+         10. MISSION 3 LOGIC
          --------------------------------------------------------- */
       function renderMission3Question() {
         const q = M3_QUESTIONS[state.m3Index];
@@ -2046,6 +2165,7 @@
         const choicesWrap = document.getElementById('m3Choices');
         const fb = document.getElementById('m3Feedback');
         const fbText = document.getElementById('m3FeedbackText');
+        const fbAv = document.getElementById('m3FeedbackAvatar');
         const nextWrap = document.getElementById('m3NextWrap');
         const nextBtn = document.getElementById('btnM3Next');
 
@@ -2074,6 +2194,7 @@
 
             if (val === q.correct) {
               state.m3Solved[state.m3Index] = true;
+              SFX.correct();
               btn.classList.add('is-correct');
               choicesWrap.querySelectorAll('.choice-card').forEach(c => {
                 if (c !== btn) c.disabled = true;
@@ -2082,10 +2203,14 @@
               document.getElementById('m3DotPlotStage').innerHTML = renderDotPlotHTML(q.highlightValues, false);
               fb.className = 'feedback-box show encourage';
               fbText.textContent = q.praise;
+              fbAv.classList.remove('happy-jump');
+              void fbAv.offsetWidth;
+              fbAv.classList.add('happy-jump');
               nextWrap.style.display = 'flex';
               nextBtn.textContent = state.m3Index < 2 ? 'ข้อถัดไป →' : 'ไปหน้าสรุปภารกิจ →';
-              burstSparkles();
+              burstSparkles(28);
             } else {
+              SFX.wrong();
               btn.classList.add('is-wrong');
               fb.className = 'feedback-box show hint';
               fbText.textContent = q.wrongHint;
@@ -2095,25 +2220,18 @@
       }
 
       /* ---------------------------------------------------------
-         10. CONTEXTUAL HINTS, RESET & FULLSCREEN
+         11. CONTEXTUAL HINTS, RESET & FULLSCREEN
          --------------------------------------------------------- */
       function getContextualHint() {
-        if (state.scene === 0) {
-          return 'กดปุ่ม “เริ่มภารกิจ” ด้านล่าง เพื่อเข้าไปสำรวจข้อมูลเวลารอซื้ออาหารในโรงอาหารกันเลยค่ะ';
-        }
-        if (state.scene === 1) {
-          return 'ลองแตะที่การ์ดนักเรียนที่มีตัวเลขเหมือนกัน แล้วนับดูว่าตัวเลขใดปรากฏซ้ำกันมากที่สุดนะคะ';
-        }
-        if (state.scene === 2) {
-          return 'ลองกดปุ่ม “แผนภาพจุด” และ “แผนภาพต้น–ใบ” เพื่อเปรียบเทียบดูว่าเมื่อจัดระเบียบข้อมูลแล้ว อ่านค่าได้ง่ายขึ้นอย่างไรบ้างค่ะ';
-        }
-        if (state.scene === 3) {
-          return M3_QUESTIONS[state.m3Index].wrongHint;
-        }
+        if (state.scene === 0) return 'กดปุ่ม “เริ่มภารกิจ” ด้านล่าง เพื่อเข้าไปสำรวจข้อมูลเวลารอซื้ออาหารในโรงอาหารกันเลยค่ะ';
+        if (state.scene === 1) return 'ลองแตะที่การ์ดนักเรียนที่มีตัวเลขเหมือนกัน แล้วนับดูว่าตัวเลขใดปรากฏซ้ำกันมากที่สุดนะคะ';
+        if (state.scene === 2) return 'ลองกดปุ่ม “แผนภาพจุด” และ “แผนภาพต้น–ใบ” เพื่อเปรียบเทียบดูว่าเมื่อจัดระเบียบข้อมูลแล้ว อ่านค่าได้ง่ายขึ้นอย่างไรบ้างค่ะ';
+        if (state.scene === 3) return M3_QUESTIONS[state.m3Index].wrongHint;
         return 'นักเรียนทำภารกิจครบแล้วค่ะ สามารถกด “เสร็จสิ้นกิจกรรม” หรือ “เล่นอีกครั้ง” เพื่อทบทวนได้เลยนะคะ';
       }
 
       function resetGame() {
+        SFX.click();
         state.scene = 0;
         state.m1Solved = false;
         state.m2Mode = 'raw';
@@ -2121,7 +2239,6 @@
         state.m3Index = 0;
         state.m3Solved = [false, false, false];
 
-        // Reset Mission 1 UI
         buildMission1Cards();
         document.querySelectorAll('#m1Choices .choice-card').forEach(c => {
           c.disabled = false;
@@ -2130,7 +2247,6 @@
         document.getElementById('m1Feedback').className = 'feedback-box';
         document.getElementById('m1NextWrap').style.display = 'none';
 
-        // Reset Mission 2 UI
         document.querySelectorAll('#modeButtons .mode-btn').forEach(btn => {
           const isRaw = btn.dataset.mode === 'raw';
           btn.classList.toggle('active', isRaw);
@@ -2141,17 +2257,14 @@
       }
 
       function toggleFullscreen() {
+        SFX.click();
         const doc = document;
         const docEl = document.documentElement;
         try {
           if (!doc.fullscreenElement && !doc.webkitFullscreenElement) {
-            if (docEl.requestFullscreen) {
-              docEl.requestFullscreen().catch(() => showFullscreenFallback());
-            } else if (docEl.webkitRequestFullscreen) {
-              docEl.webkitRequestFullscreen();
-            } else {
-              showFullscreenFallback();
-            }
+            if (docEl.requestFullscreen) docEl.requestFullscreen().catch(() => showFullscreenFallback());
+            else if (docEl.webkitRequestFullscreen) docEl.webkitRequestFullscreen();
+            else showFullscreenFallback();
           } else {
             if (doc.exitFullscreen) doc.exitFullscreen();
             else if (doc.webkitExitFullscreen) doc.webkitExitFullscreen();
@@ -2168,10 +2281,11 @@
       }
 
       /* ---------------------------------------------------------
-         11. INITIALIZATION & EVENT BINDING
+         12. INITIALIZATION & EVENT BINDING
          --------------------------------------------------------- */
       function init() {
-        // Inject static SVGs
+        initAmbientParticles();
+
         document.getElementById('heroIllustration').innerHTML = createHeroFoodCourtSVG();
         document.getElementById('satyIntroAvatar').innerHTML = createSatySVG('happy', false);
         document.getElementById('iconStartMagnifier').innerHTML = createIconSVG('magnifier');
@@ -2194,29 +2308,43 @@
         buildMission1Cards();
         setupMission1Choices();
 
-        // Scene Navigation Buttons
-        document.getElementById('btnStartGame').addEventListener('click', () => goToScene(1));
-        document.getElementById('btnToMission2').addEventListener('click', () => goToScene(2));
-        document.getElementById('btnToMission3').addEventListener('click', () => goToScene(3));
+        // Sound Toggle
+        document.getElementById('btnSound').addEventListener('click', () => {
+          SFX.enabled = !SFX.enabled;
+          const btn = document.getElementById('btnSound');
+          btn.classList.toggle('sound-on', SFX.enabled);
+          document.getElementById('soundIconOn').style.display = SFX.enabled ? 'block' : 'none';
+          document.getElementById('soundIconOff').style.display = SFX.enabled ? 'none' : 'block';
+          document.getElementById('soundLabel').textContent = SFX.enabled ? 'เสียง: เปิด' : 'เสียง: ปิด';
+          if (SFX.enabled) SFX.pop();
+        });
+
+        // Scene Navigation
+        document.getElementById('btnStartGame').addEventListener('click', () => { SFX.pop(); goToScene(1); });
+        document.getElementById('btnToMission2').addEventListener('click', () => { SFX.pop(); goToScene(2); });
+        document.getElementById('btnToMission3').addEventListener('click', () => { SFX.pop(); goToScene(3); });
 
         // Mission 2 Mode Buttons
         document.querySelectorAll('#modeButtons .mode-btn').forEach(btn => {
-          btn.addEventListener('click', () => renderOrganizerMode(btn.dataset.mode));
+          btn.addEventListener('click', () => renderOrganizerMode(btn.dataset.mode, true));
         });
 
         // Mission 3 Next Button
         document.getElementById('btnM3Next').addEventListener('click', () => {
           if (state.m3Index < 2) {
+            SFX.pop();
             state.m3Index++;
             renderMission3Question();
           } else {
+            SFX.fanfare();
             goToScene(4);
-            burstSparkles();
+            burstSparkles(42);
           }
         });
 
         // Top Bar Controls
         document.getElementById('btnBack').addEventListener('click', () => {
+          SFX.click();
           if (state.scene === 3 && state.m3Index > 0) {
             state.m3Index--;
             renderMission3Question();
@@ -2226,12 +2354,14 @@
         });
 
         document.getElementById('btnHint').addEventListener('click', () => {
+          SFX.hint();
           document.getElementById('hintModalTitle').textContent = 'คำใบ้จาก SATY';
           document.getElementById('hintModalText').textContent = getContextualHint();
           document.getElementById('hintModal').classList.add('open');
         });
 
         document.getElementById('btnCloseHint').addEventListener('click', () => {
+          SFX.click();
           document.getElementById('hintModal').classList.remove('open');
         });
 
@@ -2240,10 +2370,12 @@
 
         // Outro Buttons
         document.getElementById('btnFinishActivity').addEventListener('click', () => {
-          burstSparkles();
+          SFX.fanfare();
+          burstSparkles(42);
           document.getElementById('finishModal').classList.add('open');
         });
         document.getElementById('btnCloseFinish').addEventListener('click', () => {
+          SFX.click();
           document.getElementById('finishModal').classList.remove('open');
         });
         document.getElementById('btnPlayAgain').addEventListener('click', resetGame);
@@ -2252,7 +2384,6 @@
           resetGame();
         });
 
-        // Close modals on backdrop click
         ['hintModal', 'finishModal'].forEach(id => {
           const modal = document.getElementById(id);
           modal.addEventListener('click', e => {
@@ -2260,13 +2391,11 @@
           });
         });
 
-        // Sync fullscreen button label
         document.addEventListener('fullscreenchange', () => {
           const isFs = !!document.fullscreenElement;
           document.getElementById('fsLabel').textContent = isFs ? 'ออกเต็มจอ' : 'เต็มหน้าจอ';
         });
 
-        // Initial state
         document.getElementById('btnBack').disabled = true;
       }
 
