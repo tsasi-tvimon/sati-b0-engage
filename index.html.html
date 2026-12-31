@@ -1,0 +1,2277 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Food Court Detective : ภารกิจนักสืบข้อมูลแห่งโรงอาหาร | SATI × SATY</title>
+  <style>
+    /* =========================================================
+       DESIGN TOKENS: STRICT PINK / PURPLE / SKY-BLUE / WHITE
+       (No orange, gold, yellow, brown, or beige anywhere)
+       ========================================================= */
+    :root {
+      --pink-primary: #FF6FAF;
+      --pink-mid: #FF9ECA;
+      --pink-soft: #FFD6EA;
+      --pink-bg: #FFF2F8;
+
+      --purple-primary: #B98EFF;
+      --purple-soft: #E5D4FF;
+      --purple-bg: #F4EEFF;
+
+      --blue-primary: #6EC8FF;
+      --blue-soft: #CBEBFF;
+      --blue-bg: #EEF9FF;
+
+      --white: #FFFFFF;
+      --ink-dark: #3B254E;
+      --ink-mid: #5E4376;
+      --ink-soft: #856A9E;
+
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+
+      --shadow-soft: 0 12px 32px rgba(185, 142, 255, 0.18), 0 4px 12px rgba(255, 111, 175, 0.12);
+      --shadow-card: 0 8px 20px rgba(185, 142, 255, 0.14);
+      --shadow-btn: 0 6px 0 rgba(214, 78, 144, 0.35), 0 10px 20px rgba(255, 111, 175, 0.25);
+      --shadow-btn-blue: 0 6px 0 rgba(70, 152, 214, 0.32), 0 10px 20px rgba(110, 200, 255, 0.25);
+      --shadow-btn-purple: 0 6px 0 rgba(132, 92, 214, 0.32), 0 10px 20px rgba(185, 142, 255, 0.25);
+
+      --font-thai: 'Sukhumvit Set', 'Thonburi', 'Sarabun', 'Prompt', 'Kanit', 'Noto Sans Thai', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+      font-family: var(--font-thai);
+      color: var(--ink-dark);
+      background:
+        radial-gradient(circle at 12% 14%, rgba(255, 158, 202, 0.32) 0%, transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(110, 200, 255, 0.28) 0%, transparent 44%),
+        radial-gradient(circle at 50% 92%, rgba(185, 142, 255, 0.24) 0%, transparent 48%),
+        linear-gradient(160deg, var(--pink-bg) 0%, var(--purple-bg) 52%, var(--blue-bg) 100%);
+      background-attachment: fixed;
+      line-height: 1.55;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      user-select: none;
+    }
+
+    button:focus-visible {
+      outline: 3px solid var(--purple-primary);
+      outline-offset: 2px;
+    }
+
+    /* =========================================================
+       APP SHELL & TOP BAR
+       ========================================================= */
+    .app-shell {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 14px 14px 36px;
+      position: relative;
+    }
+
+    .topbar {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 2px solid var(--pink-soft);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--pink-primary), var(--purple-primary));
+      color: var(--white);
+      font-weight: 800;
+      font-size: 0.82rem;
+      letter-spacing: 0.04em;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 4px 10px rgba(255, 111, 175, 0.28);
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--ink-dark);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .controls-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--ink-dark);
+      background: var(--white);
+      border: 2px solid var(--purple-soft);
+      box-shadow: 0 3px 0 rgba(185, 142, 255, 0.24);
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .ctrl-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      background: var(--purple-bg);
+      border-color: var(--purple-primary);
+    }
+
+    .ctrl-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .ctrl-btn.hint-btn {
+      background: var(--pink-bg);
+      border-color: var(--pink-mid);
+      color: #B92B72;
+    }
+
+    .ctrl-btn.hint-btn:hover {
+      background: var(--pink-soft);
+    }
+
+    .ctrl-btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Progress Bar */
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .progress-steps {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      width: 100%;
+    }
+
+    .step-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--purple-bg);
+      color: var(--ink-soft);
+      border: 1.5px solid transparent;
+      transition: all 0.3s ease;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .step-pill.done {
+      background: var(--blue-bg);
+      color: #2B7CB8;
+      border-color: var(--blue-soft);
+    }
+
+    .step-pill.active {
+      background: linear-gradient(135deg, var(--pink-primary), var(--purple-primary));
+      color: var(--white);
+      box-shadow: 0 4px 12px rgba(255, 111, 175, 0.3);
+      transform: scale(1.02);
+    }
+
+    /* =========================================================
+       MAIN STAGE & SCENE TRANSITIONS
+       ========================================================= */
+    .stage-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border: 2.5px solid var(--pink-soft);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-soft);
+      padding: 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .scene {
+      display: none;
+      animation: sceneEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .scene.active {
+      display: block;
+    }
+
+    @keyframes sceneEnter {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .mission-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .mission-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--pink-soft), var(--purple-soft));
+      color: var(--ink-dark);
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .mission-title {
+      margin: 4px 0 0;
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--ink-dark);
+    }
+
+    /* =========================================================
+       SATY DIALOGUE BUBBLE
+       ========================================================= */
+    .saty-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(135deg, var(--pink-bg), var(--purple-bg));
+      border: 2px solid var(--pink-mid);
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+      margin: 14px 0;
+      position: relative;
+    }
+
+    .saty-avatar-mini {
+      width: 78px;
+      height: 78px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, var(--white), var(--pink-soft));
+      border: 3px solid var(--white);
+      box-shadow: 0 6px 16px rgba(255, 111, 175, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .saty-avatar-mini svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .saty-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .saty-name {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--white);
+      background: linear-gradient(135deg, var(--pink-primary), var(--purple-primary));
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 5px;
+    }
+
+    .saty-text {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink-dark);
+    }
+
+    /* =========================================================
+       PRIMARY ACTION BUTTONS
+       ========================================================= */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 54px;
+      padding: 12px 28px;
+      border-radius: 999px;
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--white);
+      background: linear-gradient(135deg, var(--pink-primary) 0%, #FF4D9A 55%, var(--purple-primary) 100%);
+      box-shadow: var(--shadow-btn);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px) scale(1.02);
+      filter: brightness(1.04);
+    }
+
+    .btn-primary:active {
+      transform: translateY(2px) scale(0.99);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 52px;
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--ink-dark);
+      background: linear-gradient(135deg, var(--blue-bg), var(--purple-bg));
+      border: 2.5px solid var(--blue-primary);
+      box-shadow: var(--shadow-btn-blue);
+      transition: transform 0.16s ease, background 0.16s ease;
+    }
+
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+      background: var(--blue-soft);
+    }
+
+    .center-actions {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    /* =========================================================
+       SCENE 0: HERO FOOD COURT
+       ========================================================= */
+    .hero-banner {
+      width: 100%;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 2.5px solid var(--blue-soft);
+      background: linear-gradient(180deg, var(--blue-bg) 0%, var(--pink-bg) 100%);
+      box-shadow: inset 0 0 24px rgba(255, 255, 255, 0.8);
+      margin-bottom: 16px;
+    }
+
+    .hero-banner svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .hero-title-wrap {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .hero-kicker {
+      display: inline-block;
+      background: var(--blue-bg);
+      color: #2B7CB8;
+      border: 1.5px solid var(--blue-soft);
+      font-weight: 800;
+      font-size: 0.86rem;
+      padding: 4px 14px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: clamp(1.45rem, 3.2vw, 2.1rem);
+      font-weight: 900;
+      background: linear-gradient(135deg, #D93A86, #7A4CE0, #2D92D8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* =========================================================
+       SCENE 1: 10 CHIBI STUDENT CARDS
+       ========================================================= */
+    .helper-note {
+      font-size: 0.9rem;
+      color: var(--ink-mid);
+      background: var(--blue-bg);
+      border: 1.5px dashed var(--blue-primary);
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      margin-bottom: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+
+    .students-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .student-card {
+      background: linear-gradient(180deg, var(--white) 0%, var(--pink-bg) 100%);
+      border: 2.5px solid var(--pink-soft);
+      border-radius: var(--radius-md);
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 6px 14px rgba(185, 142, 255, 0.12);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .student-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--pink-primary);
+    }
+
+    .student-card.user-marked {
+      border-color: var(--blue-primary);
+      background: linear-gradient(180deg, var(--white) 0%, var(--blue-bg) 100%);
+      box-shadow: 0 0 0 3px rgba(110, 200, 255, 0.35);
+    }
+
+    .student-card.correct-highlight {
+      border-color: var(--pink-primary);
+      background: linear-gradient(180deg, var(--white) 0%, var(--pink-soft) 100%);
+      box-shadow: 0 0 0 4px rgba(255, 111, 175, 0.38), 0 10px 20px rgba(255, 111, 175, 0.25);
+      animation: popPulse 0.6s ease;
+    }
+
+    @keyframes popPulse {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.07); }
+      100% { transform: scale(1); }
+    }
+
+    .student-avatar {
+      width: 66px;
+      height: 66px;
+    }
+
+    .student-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+
+    .student-time-badge {
+      background: linear-gradient(135deg, var(--purple-primary), var(--pink-primary));
+      color: var(--white);
+      font-weight: 900;
+      font-size: 1.05rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      box-shadow: 0 3px 8px rgba(255, 111, 175, 0.25);
+    }
+
+    /* =========================================================
+       QUESTION & CHOICE CARDS
+       ========================================================= */
+    .question-panel {
+      background: linear-gradient(135deg, var(--purple-bg), var(--blue-bg));
+      border: 2px solid var(--purple-soft);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-top: 12px;
+    }
+
+    .question-text {
+      margin: 0 0 14px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--ink-dark);
+      text-align: center;
+    }
+
+    .choices-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .choice-card {
+      min-height: 64px;
+      padding: 14px 12px;
+      border-radius: var(--radius-md);
+      background: var(--white);
+      border: 2.5px solid var(--purple-soft);
+      box-shadow: 0 5px 0 rgba(185, 142, 255, 0.24);
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--ink-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .choice-card:hover:not(:disabled) {
+      transform: translateY(-3px);
+      border-color: var(--pink-primary);
+      background: var(--pink-bg);
+    }
+
+    .choice-card:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+
+    .choice-card.is-wrong {
+      border-color: var(--purple-primary);
+      background: var(--purple-bg);
+      animation: shakeX 0.36s ease;
+    }
+
+    .choice-card.is-correct {
+      border-color: var(--pink-primary);
+      background: linear-gradient(135deg, var(--pink-primary), var(--purple-primary));
+      color: var(--white);
+      box-shadow: 0 6px 18px rgba(255, 111, 175, 0.36);
+      transform: scale(1.03);
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .feedback-box {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      display: none;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      animation: sceneEnter 0.28s ease;
+    }
+
+    .feedback-box.show {
+      display: flex;
+    }
+
+    .feedback-box.encourage {
+      background: var(--pink-bg);
+      border: 2px solid var(--pink-primary);
+      color: #A82368;
+    }
+
+    .feedback-box.hint {
+      background: var(--purple-bg);
+      border: 2px solid var(--purple-primary);
+      color: var(--ink-dark);
+    }
+
+    /* =========================================================
+       SCENE 2: DATA ORGANIZER MACHINE
+       ========================================================= */
+    .mode-buttons {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .mode-btn {
+      background: var(--white);
+      border: 2.5px solid var(--purple-soft);
+      border-radius: var(--radius-lg);
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      min-height: 124px;
+      box-shadow: 0 6px 0 rgba(185, 142, 255, 0.22);
+      transition: all 0.22s ease;
+      position: relative;
+    }
+
+    .mode-btn:hover {
+      transform: translateY(-3px);
+      border-color: var(--pink-primary);
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(160deg, var(--pink-bg), var(--purple-bg));
+      border-color: var(--pink-primary);
+      box-shadow: 0 0 0 3px rgba(255, 111, 175, 0.25), 0 8px 18px rgba(255, 111, 175, 0.2);
+    }
+
+    .mode-btn-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--ink-dark);
+    }
+
+    .mode-check {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--blue-bg);
+      border: 2px solid var(--blue-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.45;
+      transition: all 0.25s ease;
+    }
+
+    .mode-btn.explored .mode-check {
+      opacity: 1;
+      background: linear-gradient(135deg, var(--blue-primary), var(--purple-primary));
+      border-color: var(--white);
+      color: var(--white);
+    }
+
+    .organizer-stage {
+      background: linear-gradient(180deg, var(--white) 0%, var(--blue-bg) 100%);
+      border: 2.5px solid var(--blue-soft);
+      border-radius: var(--radius-lg);
+      padding: 20px 16px;
+      min-height: 260px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .raw-chips-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      max-width: 680px;
+      animation: sceneEnter 0.35s ease;
+    }
+
+    .raw-chip {
+      width: 78px;
+      height: 78px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, var(--white), var(--pink-soft));
+      border: 2.5px solid var(--pink-mid);
+      box-shadow: 0 6px 14px rgba(255, 111, 175, 0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: var(--ink-dark);
+      animation: chipBounce 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+    }
+
+    .raw-chip span.num {
+      font-size: 1.55rem;
+      line-height: 1.1;
+      color: #C72C7B;
+    }
+
+    .raw-chip span.unit {
+      font-size: 0.72rem;
+      color: var(--ink-soft);
+    }
+
+    @keyframes chipBounce {
+      from { opacity: 0; transform: translateY(16px) scale(0.7); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Dot Plot Styling */
+    .dotplot-container {
+      width: 100%;
+      max-width: 760px;
+      animation: sceneEnter 0.35s ease;
+    }
+
+    .dotplot-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .dot-item {
+      animation: dotDrop 0.48s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    @keyframes dotDrop {
+      from { opacity: 0; transform: translateY(-28px) scale(0.4); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .dot-highlight-ring {
+      animation: ringPulse 1.1s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    @keyframes ringPulse {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.25); opacity: 0.4; }
+    }
+
+    /* Stem-and-Leaf Styling */
+    .stemleaf-wrap {
+      width: 100%;
+      max-width: 580px;
+      animation: sceneEnter 0.35s ease;
+    }
+
+    .stemleaf-card {
+      background: var(--white);
+      border: 2.5px solid var(--purple-soft);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
+
+    .stemleaf-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 1.18rem;
+    }
+
+    .stemleaf-table th {
+      background: linear-gradient(135deg, var(--pink-soft), var(--purple-soft));
+      color: var(--ink-dark);
+      padding: 12px 16px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .stemleaf-table th:first-child {
+      width: 30%;
+      border-right: 3px solid var(--purple-primary);
+    }
+
+    .stemleaf-table td {
+      padding: 16px;
+      border-top: 2px solid var(--purple-bg);
+      vertical-align: middle;
+    }
+
+    .stemleaf-table td.stem-col {
+      text-align: center;
+      font-weight: 900;
+      font-size: 1.45rem;
+      color: #7A4CE0;
+      background: var(--purple-bg);
+      border-right: 3px solid var(--purple-primary);
+    }
+
+    .leaf-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .leaf-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, var(--pink-bg), var(--pink-soft));
+      border: 2px solid var(--pink-mid);
+      font-weight: 900;
+      color: #B92B72;
+      animation: chipBounce 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+    }
+
+    .stemleaf-legend {
+      margin-top: 12px;
+      text-align: center;
+      background: var(--pink-bg);
+      border: 2px solid var(--pink-mid);
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-weight: 800;
+      color: #B92B72;
+      display: inline-block;
+    }
+
+    /* =========================================================
+       SCENE 3: SHARP-EYED DETECTIVE
+       ========================================================= */
+    .q-counter {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--white);
+      border: 2px solid var(--pink-mid);
+      color: #C72C7B;
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 5px 14px;
+      border-radius: 999px;
+    }
+
+    /* =========================================================
+       SCENE 4: OUTRO SUMMARY
+       ========================================================= */
+    .outro-visual {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 16px;
+      align-items: center;
+      background: linear-gradient(135deg, var(--pink-bg), var(--purple-bg), var(--blue-bg));
+      border: 2.5px solid var(--pink-soft);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .outro-saty {
+      display: flex;
+      justify-content: center;
+    }
+
+    .outro-saty svg {
+      width: 190px;
+      max-width: 100%;
+      height: auto;
+    }
+
+    .outro-mini-charts {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mini-chart-card {
+      background: var(--white);
+      border: 2px solid var(--purple-soft);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      box-shadow: 0 4px 12px rgba(185, 142, 255, 0.12);
+    }
+
+    .mini-chart-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #7A4CE0;
+      margin-bottom: 6px;
+    }
+
+    .summary-banner {
+      background: var(--white);
+      border: 2.5px solid var(--blue-primary);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .summary-banner p {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--ink-dark);
+    }
+
+    .explore-spark {
+      background: linear-gradient(135deg, var(--pink-primary), var(--purple-primary));
+      color: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      text-align: center;
+      box-shadow: 0 10px 24px rgba(185, 142, 255, 0.28);
+    }
+
+    .explore-spark .spark-label {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.22);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .explore-spark p {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    /* =========================================================
+       MODALS (HINT & COMPLETION) & SPARKLE OVERLAY
+       ========================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(59, 37, 78, 0.48);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--white);
+      border: 3px solid var(--pink-mid);
+      border-radius: var(--radius-xl);
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(59, 37, 78, 0.28);
+      animation: sceneEnter 0.28s ease;
+    }
+
+    .modal-title {
+      margin: 8px 0 10px;
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: var(--ink-dark);
+    }
+
+    .modal-body {
+      margin: 0 0 18px;
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: var(--ink-mid);
+    }
+
+    .sparkle-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 950;
+      overflow: hidden;
+    }
+
+    .sparkle-star {
+      position: absolute;
+      animation: sparkleFloat 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes sparkleFloat {
+      0% { opacity: 0; transform: translate(0, 0) scale(0.3) rotate(0deg); }
+      25% { opacity: 1; }
+      100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.2) rotate(140deg); }
+    }
+
+    /* =========================================================
+       RESPONSIVE DESIGN (TABLET & MOBILE >= 360px)
+       ========================================================= */
+    @media (max-width: 768px) {
+      .app-shell {
+        padding: 10px 10px 28px;
+      }
+      .stage-card {
+        padding: 16px 14px;
+        border-radius: 22px;
+      }
+      .students-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .choices-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .mode-buttons {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .mode-btn {
+        flex-direction: row;
+        min-height: 76px;
+        justify-content: flex-start;
+        padding: 12px 16px;
+        gap: 14px;
+      }
+      .outro-visual {
+        grid-template-columns: 1fr;
+      }
+      .step-pill {
+        font-size: 0.7rem;
+        padding: 5px 4px;
+      }
+      .saty-box {
+        flex-direction: column;
+        text-align: center;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .brand-title {
+        font-size: 0.9rem;
+      }
+      .ctrl-btn {
+        padding: 6px 10px;
+        font-size: 0.8rem;
+      }
+      .mission-title {
+        font-size: 1.22rem;
+      }
+      .question-text {
+        font-size: 1.08rem;
+      }
+      .choice-card {
+        font-size: 1.05rem;
+        min-height: 56px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sparkle Celebration Overlay -->
+  <div class="sparkle-layer" id="sparkleLayer" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- =========================================================
+         TOP CONTROL BAR
+         ========================================================= -->
+    <header class="topbar" role="banner">
+      <div class="topbar-row">
+        <div class="brand-group">
+          <span class="brand-badge">SATI × SATY</span>
+          <span class="brand-title">Food Court Detective</span>
+        </div>
+
+        <div class="controls-group">
+          <button type="button" class="ctrl-btn" id="btnBack" title="ย้อนกลับ">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+            <span>ย้อนกลับ</span>
+          </button>
+          <button type="button" class="ctrl-btn hint-btn" id="btnHint" title="คำใบ้จาก SATY">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 .5c0 1.8-2.5 2-2.5 3.5"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></svg>
+            <span>คำใบ้</span>
+          </button>
+          <button type="button" class="ctrl-btn" id="btnRestart" title="เริ่มใหม่">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            <span>เริ่มใหม่</span>
+          </button>
+          <button type="button" class="ctrl-btn" id="btnFullscreen" title="เต็มหน้าจอ">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+            <span id="fsLabel">เต็มหน้าจอ</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <nav class="progress-wrap" aria-label="ความคืบหน้าของภารกิจ">
+        <div class="progress-steps" id="progressSteps">
+          <div class="step-pill active" data-step="0">เริ่มต้น</div>
+          <div class="step-pill" data-step="1">ภารกิจ 1</div>
+          <div class="step-pill" data-step="2">ภารกิจ 2</div>
+          <div class="step-pill" data-step="3">ภารกิจ 3</div>
+          <div class="step-pill" data-step="4">สรุป</div>
+        </div>
+      </nav>
+    </header>
+
+    <!-- =========================================================
+         MAIN GAME STAGE
+         ========================================================= -->
+    <main class="stage-card">
+
+      <!-- ==================== SCENE 0: INTRO ==================== -->
+      <section class="scene active" id="scene0" aria-label="ฉากเปิดเกม">
+        <div class="hero-title-wrap">
+          <span class="hero-kicker">คณิตศาสตร์ ม.2 • ขั้น Engage (5E)</span>
+          <h1 class="hero-title">Food Court Detective : ภารกิจนักสืบข้อมูลแห่งโรงอาหาร</h1>
+        </div>
+
+        <!-- 3D Chibi Food Court Hero SVG -->
+        <div class="hero-banner" id="heroIllustration"></div>
+
+        <!-- SATY Welcome Dialogue -->
+        <div class="saty-box">
+          <div class="saty-avatar-mini" id="satyIntroAvatar"></div>
+          <div class="saty-content">
+            <span class="saty-name">SATY • ผู้ช่วยนักสืบข้อมูล</span>
+            <p class="saty-text">“เวลาพักกลางวันมีจำกัด มาช่วยกันสำรวจข้อมูลเวลารอซื้ออาหาร เพื่อให้เรามีเวลาไปทำกิจกรรมอื่นกันเถอะค่ะ”</p>
+          </div>
+        </div>
+
+        <div class="center-actions">
+          <button type="button" class="btn-primary" id="btnStartGame">
+            <span id="iconStartMagnifier"></span>
+            <span>เริ่มภารกิจ</span>
+            <span id="iconStartClock"></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== SCENE 1: MISSION 1 ==================== -->
+      <section class="scene" id="scene1" aria-label="ภารกิจที่ 1 ค้นหาข้อมูล">
+        <div class="mission-header">
+          <div>
+            <span class="mission-tag">ภารกิจที่ 1</span>
+            <h2 class="mission-title">ค้นหาข้อมูลเวลารอซื้ออาหาร</h2>
+          </div>
+          <div class="helper-note">แตะที่การ์ดนักเรียนเพื่อทำเครื่องหมายช่วยสังเกตได้นะ</div>
+        </div>
+
+        <!-- 10 Chibi Student Cards Grid -->
+        <div class="students-grid" id="studentsGrid"></div>
+
+        <!-- Question 1 Panel -->
+        <div class="question-panel">
+          <p class="question-text">ระยะเวลารอซื้ออาหารกี่นาทีที่พบมากที่สุด</p>
+          <div class="choices-grid" id="m1Choices">
+            <button type="button" class="choice-card" data-val="10">10 นาที</button>
+            <button type="button" class="choice-card" data-val="12">12 นาที</button>
+            <button type="button" class="choice-card" data-val="15">15 นาที</button>
+            <button type="button" class="choice-card" data-val="20">20 นาที</button>
+          </div>
+
+          <div class="feedback-box" id="m1Feedback" role="status" aria-live="polite">
+            <div class="saty-avatar-mini" style="width:54px;height:54px;" id="m1FeedbackAvatar"></div>
+            <div id="m1FeedbackText"></div>
+          </div>
+
+          <div class="center-actions" id="m1NextWrap" style="display:none;">
+            <button type="button" class="btn-primary" id="btnToMission2">ไปภารกิจที่ 2 →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCENE 2: MISSION 2 ==================== -->
+      <section class="scene" id="scene2" aria-label="ภารกิจที่ 2 เปิดเครื่องจัดระเบียบข้อมูล">
+        <div class="mission-header">
+          <div>
+            <span class="mission-tag">ภารกิจที่ 2</span>
+            <h2 class="mission-title">เปิดเครื่องจัดระเบียบข้อมูล</h2>
+          </div>
+          <div class="helper-note">ลองกดสลับดูข้อมูลทั้ง 3 รูปแบบได้อย่างอิสระเลยค่ะ</div>
+        </div>
+
+        <!-- 3 Big Illustrated Mode Buttons -->
+        <div class="mode-buttons" id="modeButtons">
+          <button type="button" class="mode-btn active explored" data-mode="raw">
+            <span class="mode-check" aria-hidden="true">✓</span>
+            <span id="iconModeRaw"></span>
+            <span class="mode-btn-title">ข้อมูลเดิม</span>
+          </button>
+          <button type="button" class="mode-btn" data-mode="dot">
+            <span class="mode-check" aria-hidden="true">✓</span>
+            <span id="iconModeDot"></span>
+            <span class="mode-btn-title">แผนภาพจุด</span>
+          </button>
+          <button type="button" class="mode-btn" data-mode="stem">
+            <span class="mode-check" aria-hidden="true">✓</span>
+            <span id="iconModeStem"></span>
+            <span class="mode-btn-title">แผนภาพต้น–ใบ</span>
+          </button>
+        </div>
+
+        <!-- Dynamic Data Display Area -->
+        <div class="organizer-stage" id="organizerStage" aria-live="polite"></div>
+
+        <!-- SATY Prompt -->
+        <div class="saty-box">
+          <div class="saty-avatar-mini" id="satyM2Avatar"></div>
+          <div class="saty-content">
+            <span class="saty-name">SATY ชวนสังเกต</span>
+            <p class="saty-text">“เมื่อข้อมูลถูกจัดระเบียบแล้ว นักเรียนสังเกตเห็นอะไรบ้างคะ”</p>
+          </div>
+        </div>
+
+        <div class="center-actions">
+          <button type="button" class="btn-primary" id="btnToMission3">ไปภารกิจที่ 3 →</button>
+        </div>
+      </section>
+
+      <!-- ==================== SCENE 3: MISSION 3 ==================== -->
+      <section class="scene" id="scene3" aria-label="ภารกิจที่ 3 นักสืบตาไว">
+        <div class="mission-header">
+          <div>
+            <span class="mission-tag">ภารกิจที่ 3</span>
+            <h2 class="mission-title">นักสืบตาไว</h2>
+          </div>
+          <span class="q-counter" id="m3Counter">คำถามที่ 1/3</span>
+        </div>
+
+        <!-- Dot Plot Reference Display -->
+        <div class="organizer-stage" style="min-height: 220px; margin-bottom: 14px;" id="m3DotPlotStage"></div>
+
+        <!-- Sequential Questions Panel -->
+        <div class="question-panel">
+          <p class="question-text" id="m3QuestionText"></p>
+          <div class="choices-grid" id="m3Choices"></div>
+
+          <div class="feedback-box" id="m3Feedback" role="status" aria-live="polite">
+            <div class="saty-avatar-mini" style="width:54px;height:54px;" id="m3FeedbackAvatar"></div>
+            <div id="m3FeedbackText"></div>
+          </div>
+
+          <div class="center-actions" id="m3NextWrap" style="display:none;">
+            <button type="button" class="btn-primary" id="btnM3Next">ข้อถัดไป →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCENE 4: OUTRO ==================== -->
+      <section class="scene" id="scene4" aria-label="ฉากจบเกม">
+        <div class="mission-header">
+          <div>
+            <span class="mission-tag">ภารกิจสำเร็จ!</span>
+            <h2 class="mission-title">สรุปการสำรวจของนักสืบข้อมูล</h2>
+          </div>
+        </div>
+
+        <div class="outro-visual">
+          <div class="outro-saty" id="satyOutroFull"></div>
+          <div class="outro-mini-charts">
+            <div class="mini-chart-card">
+              <div class="mini-chart-title">แผนภาพจุด (Dot Plot)</div>
+              <div id="outroMiniDot"></div>
+            </div>
+            <div class="mini-chart-card">
+              <div class="mini-chart-title">แผนภาพต้น–ใบ (Stem-and-Leaf Plot)</div>
+              <div id="outroMiniStem"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-banner">
+          <p>“เมื่อจัดข้อมูลเป็นแผนภาพ เราสามารถอ่านและเปรียบเทียบข้อมูลได้ง่ายขึ้น”</p>
+        </div>
+
+        <div class="explore-spark">
+          <span class="spark-label">คำถามชวนคิดก่อนเข้าสู่ขั้น Explore</span>
+          <p>“แล้วแผนภาพต้น–ใบและแผนภาพจุดมีวิธีสร้างและนำไปใช้อย่างไรบ้างคะ”</p>
+        </div>
+
+        <div class="center-actions">
+          <button type="button" class="btn-primary" id="btnFinishActivity">เสร็จสิ้นกิจกรรม</button>
+          <button type="button" class="btn-secondary" id="btnPlayAgain">เล่นอีกครั้ง</button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- =========================================================
+       HINT MODAL
+       ========================================================= -->
+  <div class="modal-backdrop" id="hintModal" role="dialog" aria-modal="true" aria-labelledby="hintModalTitle">
+    <div class="modal-card">
+      <div class="saty-avatar-mini" style="width:86px;height:86px;margin:0 auto;" id="hintModalAvatar"></div>
+      <h3 class="modal-title" id="hintModalTitle">คำใบ้จาก SATY</h3>
+      <p class="modal-body" id="hintModalText"></p>
+      <button type="button" class="btn-primary" id="btnCloseHint" style="min-height:48px;padding:10px 26px;">เข้าใจแล้วค่ะ</button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       COMPLETION MODAL
+       ========================================================= -->
+  <div class="modal-backdrop" id="finishModal" role="dialog" aria-modal="true" aria-labelledby="finishModalTitle">
+    <div class="modal-card">
+      <div class="saty-avatar-mini" style="width:92px;height:92px;margin:0 auto;" id="finishModalAvatar"></div>
+      <h3 class="modal-title" id="finishModalTitle">ยอดเยี่ยมมากค่ะ นักสืบข้อมูล!</h3>
+      <p class="modal-body">
+        นักเรียนทำกิจกรรมขั้น Engage เรื่องแผนภาพต้น–ใบและแผนภาพจุดครบถ้วนแล้ว<br/>
+        พร้อมแล้วไปค้นหาวิธีสร้างและนำแผนภาพไปใช้ในขั้น <strong>Explore</strong> กันต่อเลยค่ะ!
+      </p>
+      <div class="center-actions" style="margin-top:8px;">
+        <button type="button" class="btn-primary" id="btnCloseFinish" style="min-height:48px;padding:10px 24px;">ปิดหน้าต่าง</button>
+        <button type="button" class="btn-secondary" id="btnReplayFromModal" style="min-height:48px;padding:10px 22px;">เล่นอีกครั้ง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       JAVASCRIPT: DATA, 3D CHIBI SVG GENERATOR & GAME ENGINE
+       ========================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------------------------------------------------------
+         1. VERIFIED DATASET & QUESTIONS
+         --------------------------------------------------------- */
+      const RAW_DATA = [12, 15, 10, 18, 12, 15, 20, 12, 14, 16];
+
+      // Precomputed exact frequency map for 10..20
+      const FREQ_MAP = {};
+      for (let v = 10; v <= 20; v++) FREQ_MAP[v] = 0;
+      RAW_DATA.forEach(v => { FREQ_MAP[v]++; });
+
+      // Mission 3 sequential questions
+      const M3_QUESTIONS = [
+        {
+          text: 'ระยะเวลารอซื้ออาหารน้อยที่สุดคือเท่าใด',
+          choices: [
+            { label: '10 นาที', value: '10' },
+            { label: '12 นาที', value: '12' },
+            { label: '14 นาที', value: '14' },
+            { label: '15 นาที', value: '15' }
+          ],
+          correct: '10',
+          wrongHint: 'ลองมองหาจุดที่อยู่ทางซ้ายสุดบนเส้นจำนวนนะคะ',
+          praise: 'เก่งมากค่ะ! จุดที่อยู่ทางซ้ายสุดอยู่ที่เลข 10 นั่นคือเวลารอน้อยที่สุด 10 นาทีค่ะ',
+          highlightValues: [10]
+        },
+        {
+          text: 'มีนักเรียนกี่คนที่ใช้เวลารอซื้ออาหาร 12 นาที',
+          choices: [
+            { label: '1 คน', value: '1' },
+            { label: '2 คน', value: '2' },
+            { label: '3 คน', value: '3' },
+            { label: '4 คน', value: '4' }
+          ],
+          correct: '3',
+          wrongHint: 'ลองนับจำนวนจุดที่อยู่เหนือเลข 12 บนเส้นจำนวนดูนะคะ',
+          praise: 'ตาไวมากเลยค่ะ! เหนือเลข 12 มีจุดเรียงกันทั้งหมด 3 จุด แสดงว่ามีนักเรียน 3 คนค่ะ',
+          highlightValues: [12]
+        },
+        {
+          text: 'หากกำหนดเวลารอซื้ออาหารไม่เกิน 12 นาที จะมีนักเรียนกี่คนที่อยู่ภายในเกณฑ์ดังกล่าว',
+          choices: [
+            { label: '3 คน', value: '3' },
+            { label: '4 คน', value: '4' },
+            { label: '5 คน', value: '5' },
+            { label: '6 คน', value: '6' }
+          ],
+          correct: '4',
+          wrongHint: 'คำว่า ‘ไม่เกิน 12 นาที’ หมายถึง 12 นาทีหรือน้อยกว่า ลองนับจุดตั้งแต่เลข 12 ลงไปทางซ้ายทั้งหมดนะคะ',
+          praise: 'สุดยอดนักสืบข้อมูล! รวมจุดที่ 10 นาที (1 คน) และ 12 นาที (3 คน) ได้ทั้งหมด 4 คนค่ะ',
+          highlightValues: [10, 12]
+        }
+      ];
+
+      /* ---------------------------------------------------------
+         2. GAME STATE
+         --------------------------------------------------------- */
+      const state = {
+        scene: 0,           // 0, 1, 2, 3, 4
+        m1Solved: false,
+        m2Mode: 'raw',      // 'raw' | 'dot' | 'stem'
+        m2Explored: { raw: true, dot: false, stem: false },
+        m3Index: 0,         // 0, 1, 2
+        m3Solved: [false, false, false]
+      };
+
+      /* ---------------------------------------------------------
+         3. 3D CHIBI KOREAN-STYLE SVG GENERATORS (STRICT PALETTE)
+         --------------------------------------------------------- */
+      function createSatySVG(mood = 'happy', fullBody = false) {
+        const uid = 's' + Math.random().toString(36).slice(2, 7);
+        const mouthPath = mood === 'thinking'
+          ? 'M 94 114 Q 100 111 106 114'
+          : (mood === 'celebrate'
+            ? 'M 90 110 Q 100 124 110 110 Z'
+            : 'M 91 111 Q 100 120 109 111');
+        const mouthFill = mood === 'celebrate' ? '#FF6FAF' : 'none';
+        const viewBox = fullBody ? '0 0 200 220' : '0 0 200 185';
+
+        return `
+          <svg viewBox="${viewBox}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ตัวละคร SATY">
+            <defs>
+              <linearGradient id="${uid}_hair" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#D7B8FF"/>
+                <stop offset="52%" stop-color="#B98EFF"/>
+                <stop offset="100%" stop-color="#FF6FAF"/>
+              </linearGradient>
+              <radialGradient id="${uid}_skin" cx="45%" cy="38%" r="60%">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="70%" stop-color="#FFF0F7"/>
+                <stop offset="100%" stop-color="#FFDCEB"/>
+              </radialGradient>
+              <linearGradient id="${uid}_uni" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="100%" stop-color="#EEF9FF"/>
+              </linearGradient>
+              <linearGradient id="${uid}_ribbon" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FF9ECA"/>
+                <stop offset="100%" stop-color="#FF6FAF"/>
+              </linearGradient>
+              <radialGradient id="${uid}_star" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="45%" stop-color="#9AD9FF"/>
+                <stop offset="100%" stop-color="#6EC8FF"/>
+              </radialGradient>
+              <filter id="${uid}_shadow" x="-15%" y="-15%" width="130%" height="130%">
+                <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#B98EFF" flood-opacity="0.28"/>
+              </filter>
+            </defs>
+
+            <g filter="url(#${uid}_shadow)">
+              <!-- Back Hair -->
+              <path d="M 44 92 C 36 132, 46 164, 68 172 L 132 172 C 154 164, 164 132, 156 92 C 152 44, 132 22, 100 22 C 68 22, 48 44, 44 92 Z" fill="url(#${uid}_hair)"/>
+
+              <!-- Korean School Uniform Torso -->
+              <path d="M 64 146 Q 100 134 136 146 L 146 208 Q 100 218 54 208 Z" fill="url(#${uid}_uni)" stroke="#CBEBFF" stroke-width="2.5"/>
+              <!-- Sailor/Korean Collar -->
+              <path d="M 74 144 L 100 166 L 126 144 L 136 154 L 100 182 L 64 154 Z" fill="#CBEBFF"/>
+              <path d="M 68 154 L 100 179 L 132 154" fill="none" stroke="#6EC8FF" stroke-width="2.5" stroke-linecap="round"/>
+              <!-- Pink Ribbon -->
+              <path d="M 100 166 L 86 158 L 88 174 Z M 100 166 L 114 158 L 112 174 Z" fill="url(#${uid}_ribbon)"/>
+              <circle cx="100" cy="166" r="5" fill="#FF6FAF"/>
+
+              <!-- Head (3D Chibi) -->
+              <ellipse cx="100" cy="94" rx="46" ry="43" fill="url(#${uid}_skin)"/>
+              <!-- Soft Pink Blush -->
+              <ellipse cx="73" cy="104" rx="9" ry="5" fill="#FF9ECA" opacity="0.55"/>
+              <ellipse cx="127" cy="104" rx="9" ry="5" fill="#FF9ECA" opacity="0.55"/>
+
+              <!-- Glossy Eyes -->
+              <ellipse cx="81" cy="94" rx="8.5" ry="10.5" fill="#3B254E"/>
+              <ellipse cx="119" cy="94" rx="8.5" ry="10.5" fill="#3B254E"/>
+              <ellipse cx="81" cy="97" rx="5.5" ry="5.5" fill="#B98EFF" opacity="0.65"/>
+              <ellipse cx="119" cy="97" rx="5.5" ry="5.5" fill="#B98EFF" opacity="0.65"/>
+              <circle cx="78" cy="90" r="3.4" fill="#FFFFFF"/>
+              <circle cx="116" cy="90" r="3.4" fill="#FFFFFF"/>
+              <circle cx="84" cy="98" r="1.6" fill="#FFFFFF"/>
+              <circle cx="122" cy="98" r="1.6" fill="#FFFFFF"/>
+
+              <!-- Mouth -->
+              <path d="${mouthPath}" fill="${mouthFill}" stroke="#D93A86" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+              <!-- Front Bangs -->
+              <path d="M 52 84 C 52 46, 72 28, 100 28 C 128 28, 148 46, 148 84 C 142 66, 132 58, 124 76 C 118 56, 106 54, 100 74 C 94 54, 82 56, 76 76 C 68 58, 58 66, 52 84 Z" fill="url(#${uid}_hair)"/>
+              <!-- Hair Gloss Highlight -->
+              <path d="M 70 46 Q 100 34 130 46" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity="0.55"/>
+
+              <!-- Sky-Blue Star Hairclip -->
+              <polygon points="134,50 137,57 145,58 139,63 141,70 134,66 127,70 129,63 123,58 131,57" fill="url(#${uid}_star)" stroke="#FFFFFF" stroke-width="1.5"/>
+
+              <!-- Mini Magnifying Glass in Hand (Full Body) -->
+              ${fullBody ? `
+                <g transform="translate(132, 134) rotate(-18)">
+                  <rect x="13" y="28" width="8" height="24" rx="4" fill="#B98EFF"/>
+                  <circle cx="17" cy="17" r="16" fill="#EEF9FF" stroke="#FF6FAF" stroke-width="4.5"/>
+                  <path d="M 10 11 Q 15 6 22 10" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+                </g>
+              ` : ''}
+            </g>
+          </svg>
+        `;
+      }
+
+      function createHeroFoodCourtSVG() {
+        return `
+          <svg viewBox="0 0 880 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ฉากโรงอาหารช่วงพักกลางวัน">
+            <defs>
+              <linearGradient id="fcWall" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#EEF9FF"/>
+                <stop offset="65%" stop-color="#FFF2F8"/>
+                <stop offset="100%" stop-color="#F4EEFF"/>
+              </linearGradient>
+              <linearGradient id="fcAwning1" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#FF9ECA"/>
+                <stop offset="100%" stop-color="#FF6FAF"/>
+              </linearGradient>
+              <linearGradient id="fcAwning2" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#CBEBFF"/>
+                <stop offset="100%" stop-color="#6EC8FF"/>
+              </linearGradient>
+              <linearGradient id="fcCounter" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="100%" stop-color="#E5D4FF"/>
+              </linearGradient>
+              <filter id="fcShadow" x="-10%" y="-10%" width="120%" height="120%">
+                <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#B98EFF" flood-opacity="0.22"/>
+              </filter>
+            </defs>
+
+            <!-- Background Wall & Floor -->
+            <rect width="880" height="310" fill="url(#fcWall)"/>
+            <rect y="232" width="880" height="78" fill="#F4EEFF"/>
+            <line x1="0" y1="232" x2="880" y2="232" stroke="#E5D4FF" stroke-width="3"/>
+
+            <!-- Soft Decorative Clouds / Bubbles -->
+            <circle cx="90" cy="52" r="28" fill="#FFFFFF" opacity="0.7"/>
+            <circle cx="810" cy="48" r="34" fill="#FFFFFF" opacity="0.65"/>
+
+            <!-- Food Court Counter Booth -->
+            <g filter="url(#fcShadow)">
+              <rect x="64" y="74" width="490" height="162" rx="22" fill="#FFFFFF" stroke="#FFD6EA" stroke-width="3"/>
+              <!-- Awning Stripes -->
+              <path d="M 56 74 Q 56 44 86 44 L 532 44 Q 562 44 562 74 L 562 96 L 56 96 Z" fill="url(#fcAwning1)"/>
+              <rect x="116" y="44" width="52" height="52" fill="#FFFFFF" opacity="0.85"/>
+              <rect x="220" y="44" width="52" height="52" fill="url(#fcAwning2)"/>
+              <rect x="324" y="44" width="52" height="52" fill="#FFFFFF" opacity="0.85"/>
+              <rect x="428" y="44" width="52" height="52" fill="url(#fcAwning2)"/>
+              <!-- Scalloped Bottom of Awning -->
+              <g fill="#FF6FAF">
+                <circle cx="86" cy="96" r="14"/>
+                <circle cx="142" cy="96" r="14" fill="#FFFFFF"/>
+                <circle cx="198" cy="96" r="14"/>
+                <circle cx="246" cy="96" r="14" fill="#6EC8FF"/>
+                <circle cx="298" cy="96" r="14"/>
+                <circle cx="350" cy="96" r="14" fill="#FFFFFF"/>
+                <circle cx="402" cy="96" r="14"/>
+                <circle cx="454" cy="96" r="14" fill="#6EC8FF"/>
+                <circle cx="510" cy="96" r="14"/>
+              </g>
+
+              <!-- Menu Board -->
+              <rect x="112" y="114" width="166" height="52" rx="12" fill="#3B254E"/>
+              <text x="195" y="138" text-anchor="middle" fill="#FFD6EA" font-size="14" font-weight="800" font-family="sans-serif">SATI FOOD COURT</text>
+              <rect x="132" y="148" width="46" height="7" rx="3.5" fill="#FF9ECA"/>
+              <rect x="188" y="148" width="70" height="7" rx="3.5" fill="#6EC8FF"/>
+
+              <!-- Wall Clock (Lunchtime 12:15) -->
+              <g transform="translate(340, 140)">
+                <circle cx="0" cy="0" r="28" fill="#FFFFFF" stroke="#B98EFF" stroke-width="5"/>
+                <circle cx="0" cy="0" r="22" fill="#EEF9FF"/>
+                <line x1="0" y1="0" x2="0" y2="-13" stroke="#3B254E" stroke-width="3.2" stroke-linecap="round"/>
+                <line x1="0" y1="0" x2="12" y2="4" stroke="#FF6FAF" stroke-width="2.8" stroke-linecap="round"/>
+                <circle cx="0" cy="0" r="3.5" fill="#FF6FAF"/>
+              </g>
+
+              <!-- Counter Desk & Cute Food Trays -->
+              <rect x="64" y="176" width="490" height="60" rx="14" fill="url(#fcCounter)" stroke="#B98EFF" stroke-width="2.5"/>
+              <!-- Tray 1 -->
+              <g transform="translate(115, 160)">
+                <rect x="0" y="10" width="66" height="14" rx="7" fill="#FF9ECA"/>
+                <circle cx="22" cy="8" r="10" fill="#FFFFFF" stroke="#FF6FAF" stroke-width="2"/>
+                <circle cx="22" cy="8" r="5" fill="#FF6FAF"/>
+                <rect x="42" y="-2" width="14" height="16" rx="4" fill="#6EC8FF"/>
+              </g>
+              <!-- Tray 2 -->
+              <g transform="translate(410, 160)">
+                <rect x="0" y="10" width="66" height="14" rx="7" fill="#6EC8FF"/>
+                <ellipse cx="26" cy="8" rx="14" ry="8" fill="#FFFFFF" stroke="#B98EFF" stroke-width="2"/>
+                <circle cx="26" cy="6" r="4" fill="#B98EFF"/>
+                <rect x="46" y="0" width="12" height="14" rx="4" fill="#FF9ECA"/>
+              </g>
+            </g>
+
+            <!-- Queuing Chibi Students (3 Cute Silhouettes/Characters) -->
+            ${createMiniQueueStudent(160, 206, '#6EC8FF', '#FF9ECA')}
+            ${createMiniQueueStudent(260, 206, '#B98EFF', '#CBEBFF')}
+            ${createMiniQueueStudent(360, 206, '#FF6FAF', '#E5D4FF')}
+
+            <!-- SATY Standing on Right Side -->
+            <g transform="translate(615, 58) scale(1.12)">
+              ${createSatySVG('happy', true)}
+            </g>
+
+            <!-- Floating Sparkle Stars -->
+            <polygon points="602,90 606,99 616,100 608,107 610,116 602,111 594,116 596,107 588,100 598,99" fill="#FF6FAF"/>
+            <polygon points="824,108 827,114 834,115 829,120 830,126 824,123 818,126 819,120 814,115 821,114" fill="#6EC8FF"/>
+            <polygon points="582,190 584,195 590,196 586,200 587,205 582,202 577,205 578,200 574,196 580,195" fill="#B98EFF"/>
+          </svg>
+        `;
+      }
+
+      function createMiniQueueStudent(x, y, hairColor, shirtColor) {
+        return `
+          <g transform="translate(${x}, ${y})">
+            <ellipse cx="0" cy="64" rx="22" ry="6" fill="#B98EFF" opacity="0.22"/>
+            <rect x="-16" y="22" width="32" height="38" rx="14" fill="${shirtColor}" stroke="#FFFFFF" stroke-width="2"/>
+            <circle cx="0" cy="4" r="22" fill="#FFF0F7" stroke="#FFD6EA" stroke-width="2"/>
+            <path d="M -22 2 C -22 -18, 22 -18, 22 2 C 14 -6, -14 -6, -22 2 Z" fill="${hairColor}"/>
+            <circle cx="-7" cy="6" r="2.8" fill="#3B254E"/>
+            <circle cx="7" cy="6" r="2.8" fill="#3B254E"/>
+            <path d="M -4 13 Q 0 16 4 13" fill="none" stroke="#D93A86" stroke-width="2" stroke-linecap="round"/>
+          </g>
+        `;
+      }
+
+      function createStudentAvatarSVG(index) {
+        const hairPalette = ['#B98EFF', '#FF6FAF', '#6EC8FF', '#4D457A', '#FF9ECA', '#7B9BFF', '#9B72F2', '#52B4F5', '#D95B9F', '#6B5CA5'];
+        const shirtPalette = ['#EEF9FF', '#FFF2F8', '#F4EEFF', '#CBEBFF', '#FFD6EA', '#E5D4FF', '#EEF9FF', '#FFF2F8', '#F4EEFF', '#CBEBFF'];
+        const trayPalette = ['#FF9ECA', '#6EC8FF', '#B98EFF', '#FF6FAF', '#6EC8FF', '#FF9ECA', '#B98EFF', '#FF6FAF', '#6EC8FF', '#FF9ECA'];
+
+        const hair = hairPalette[index % hairPalette.length];
+        const shirt = shirtPalette[index % shirtPalette.length];
+        const tray = trayPalette[index % trayPalette.length];
+        const hasTwinBuns = index % 3 === 1;
+        const hasClip = index % 2 === 0;
+
+        return `
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <radialGradient id="sk${index}" cx="45%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="100%" stop-color="#FFE4F1"/>
+              </radialGradient>
+            </defs>
+            <circle cx="50" cy="50" r="46" fill="#FFFFFF" stroke="#E5D4FF" stroke-width="2.5"/>
+            ${hasTwinBuns ? `<circle cx="23" cy="30" r="10" fill="${hair}"/><circle cx="77" cy="30" r="10" fill="${hair}"/>` : ''}
+            <path d="M 24 48 C 24 22, 76 22, 76 48 L 76 64 L 24 64 Z" fill="${hair}"/>
+            <!-- Torso -->
+            <path d="M 26 88 C 28 70, 72 70, 74 88 Z" fill="${shirt}" stroke="#CBEBFF" stroke-width="2"/>
+            <!-- Head -->
+            <ellipse cx="50" cy="50" rx="23" ry="21" fill="url(#sk${index})"/>
+            <!-- Bangs -->
+            <path d="M 27 45 C 28 28, 72 28, 73 45 C 65 36, 57 38, 50 44 C 43 38, 35 36, 27 45 Z" fill="${hair}"/>
+            ${hasClip ? `<rect x="60" y="34" width="9" height="4" rx="2" fill="#6EC8FF"/>` : ''}
+            <!-- Eyes & Blush -->
+            <circle cx="41" cy="51" r="3.4" fill="#3B254E"/>
+            <circle cx="59" cy="51" r="3.4" fill="#3B254E"/>
+            <circle cx="40" cy="49.8" r="1.2" fill="#FFFFFF"/>
+            <circle cx="58" cy="49.8" r="1.2" fill="#FFFFFF"/>
+            <ellipse cx="35" cy="56" rx="4" ry="2.2" fill="#FF9ECA" opacity="0.6"/>
+            <ellipse cx="65" cy="56" rx="4" ry="2.2" fill="#FF9ECA" opacity="0.6"/>
+            <path d="M 46 58 Q 50 62 54 58" fill="none" stroke="#D93A86" stroke-width="2.2" stroke-linecap="round"/>
+            <!-- Mini Food Tray -->
+            <rect x="30" y="76" width="40" height="8" rx="4" fill="${tray}"/>
+            <circle cx="44" cy="74" r="5" fill="#FFFFFF" stroke="${tray}" stroke-width="1.5"/>
+            <rect x="55" y="69" width="7" height="8" rx="2" fill="#6EC8FF"/>
+          </svg>
+        `;
+      }
+
+      function createIconSVG(type) {
+        if (type === 'magnifier') {
+          return `<svg width="26" height="26" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="15" cy="15" r="10" fill="#EEF9FF" stroke="#FFFFFF" stroke-width="3.5"/>
+            <path d="M 10 11 Q 14 7 19 10" stroke="#6EC8FF" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="23" y1="23" x2="31" y2="31" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
+          </svg>`;
+        }
+        if (type === 'clock') {
+          return `<svg width="26" height="26" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="14" y="3" width="8" height="3.5" rx="1.7" fill="#FFFFFF"/>
+            <circle cx="18" cy="20" r="11.5" fill="#EEF9FF" stroke="#FFFFFF" stroke-width="3"/>
+            <line x1="18" y1="20" x2="18" y2="13" stroke="#7A4CE0" stroke-width="2.8" stroke-linecap="round"/>
+            <line x1="18" y1="20" x2="24" y2="20" stroke="#FF6FAF" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>`;
+        }
+        if (type === 'modeRaw') {
+          return `<svg width="56" height="46" viewBox="0 0 64 52" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="4" y="10" width="24" height="16" rx="6" fill="#FFD6EA" stroke="#FF6FAF" stroke-width="2"/>
+            <rect x="34" y="4" width="24" height="16" rx="6" fill="#CBEBFF" stroke="#6EC8FF" stroke-width="2"/>
+            <rect x="18" y="30" width="28" height="16" rx="6" fill="#E5D4FF" stroke="#B98EFF" stroke-width="2"/>
+          </svg>`;
+        }
+        if (type === 'modeDot') {
+          return `<svg width="56" height="46" viewBox="0 0 64 52" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <line x1="6" y1="42" x2="58" y2="42" stroke="#7A4CE0" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="16" cy="33" r="4.5" fill="#FF6FAF"/>
+            <circle cx="32" cy="33" r="4.5" fill="#FF6FAF"/>
+            <circle cx="32" cy="22" r="4.5" fill="#B98EFF"/>
+            <circle cx="32" cy="11" r="4.5" fill="#6EC8FF"/>
+            <circle cx="48" cy="33" r="4.5" fill="#FF6FAF"/>
+            <circle cx="48" cy="22" r="4.5" fill="#B98EFF"/>
+          </svg>`;
+        }
+        if (type === 'modeStem') {
+          return `<svg width="56" height="46" viewBox="0 0 64 52" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="4" y="6" width="56" height="40" rx="10" fill="#FFF2F8" stroke="#B98EFF" stroke-width="2.5"/>
+            <line x1="24" y1="6" x2="24" y2="46" stroke="#B98EFF" stroke-width="2.5"/>
+            <line x1="4" y1="18" x2="60" y2="18" stroke="#E5D4FF" stroke-width="2"/>
+            <circle cx="14" cy="28" r="3.5" fill="#7A4CE0"/>
+            <circle cx="14" cy="39" r="3.5" fill="#7A4CE0"/>
+            <rect x="30" y="25" width="22" height="6" rx="3" fill="#FF6FAF"/>
+            <rect x="30" y="36" width="10" height="6" rx="3" fill="#6EC8FF"/>
+          </svg>`;
+        }
+        return '';
+      }
+
+      /* ---------------------------------------------------------
+         4. DOT PLOT & STEM-AND-LEAF RENDERERS
+         --------------------------------------------------------- */
+      function renderDotPlotHTML(highlightValues = [], compact = false) {
+        const w = 660;
+        const h = compact ? 150 : 210;
+        const padX = 44;
+        const axisY = compact ? 112 : 154;
+        const stepX = (w - padX * 2) / 10;
+        const dotR = compact ? 9 : 12.5;
+        const dotGap = compact ? 22 : 30;
+        const uid = 'dp' + Math.random().toString(36).slice(2, 6);
+
+        let dotsSVG = '';
+        let ticksSVG = '';
+
+        for (let val = 10; val <= 20; val++) {
+          const cx = padX + (val - 10) * stepX;
+          const isHL = highlightValues.includes(val);
+          const count = FREQ_MAP[val];
+
+          ticksSVG += `
+            <line x1="${cx}" y1="${axisY - 5}" x2="${cx}" y2="${axisY + 6}" stroke="${isHL ? '#FF6FAF' : '#B98EFF'}" stroke-width="2.5" stroke-linecap="round"/>
+            <text x="${cx}" y="${axisY + 24}" text-anchor="middle" font-size="${compact ? 13 : 15}" font-weight="800" fill="${isHL ? '#D93A86' : '#3B254E'}">${val}</text>
+          `;
+
+          for (let i = 0; i < count; i++) {
+            const cy = axisY - 22 - i * dotGap;
+            const delay = (val - 10) * 0.04 + i * 0.08;
+            dotsSVG += `
+              <g class="dot-item" style="animation-delay:${delay}s">
+                ${isHL ? `<circle class="dot-highlight-ring" cx="${cx}" cy="${cy}" r="${dotR + 6}" fill="none" stroke="#6EC8FF" stroke-width="3"/>` : ''}
+                <circle cx="${cx}" cy="${cy}" r="${dotR}" fill="url(#${uid}_dot)" stroke="#FFFFFF" stroke-width="2"/>
+                <circle cx="${cx - dotR * 0.3}" cy="${cy - dotR * 0.3}" r="${dotR * 0.28}" fill="#FFFFFF" opacity="0.8"/>
+              </g>
+            `;
+          }
+        }
+
+        return `
+          <div class="dotplot-container">
+            <svg class="dotplot-svg" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="แผนภาพจุดแสดงระยะเวลารอซื้ออาหาร">
+              <defs>
+                <radialGradient id="${uid}_dot" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#FFD6EA"/>
+                  <stop offset="45%" stop-color="#FF6FAF"/>
+                  <stop offset="100%" stop-color="#B98EFF"/>
+                </radialGradient>
+              </defs>
+              <!-- Number Line -->
+              <line x1="${padX - 18}" y1="${axisY}" x2="${w - padX + 18}" y2="${axisY}" stroke="#7A4CE0" stroke-width="3.5" stroke-linecap="round"/>
+              ${ticksSVG}
+              ${dotsSVG}
+              ${!compact ? `<text x="${w / 2}" y="${h - 8}" text-anchor="middle" font-size="15" font-weight="800" fill="#5E4376">ระยะเวลารอซื้ออาหาร (นาที)</text>` : ''}
+            </svg>
+          </div>
+        `;
+      }
+
+      function renderStemLeafHTML(compact = false) {
+        const leaves1 = [0, 2, 2, 2, 4, 5, 5, 6, 8];
+        const leaves2 = [0];
+
+        if (compact) {
+          return `
+            <div style="font-size:0.95rem;font-weight:800;color:#3B254E;line-height:1.8;">
+              <div><span style="color:#7A4CE0;margin-right:8px;">1 |</span> 0  2  2  2  4  5  5  6  8</div>
+              <div><span style="color:#7A4CE0;margin-right:8px;">2 |</span> 0</div>
+              <div style="font-size:0.8rem;color:#B92B72;margin-top:4px;">สัญลักษณ์: 1 | 2 หมายถึง 12 นาที</div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="stemleaf-wrap">
+            <div class="stemleaf-card">
+              <table class="stemleaf-table" aria-label="แผนภาพต้น–ใบแสดงระยะเวลารอซื้ออาหาร">
+                <thead>
+                  <tr>
+                    <th>ลำต้น</th>
+                    <th>ใบ</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="stem-col">1</td>
+                    <td>
+                      <div class="leaf-list">
+                        ${leaves1.map((n, idx) => `<span class="leaf-pill" style="animation-delay:${idx * 0.05}s">${n}</span>`).join('')}
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="stem-col">2</td>
+                    <td>
+                      <div class="leaf-list">
+                        ${leaves2.map((n, idx) => `<span class="leaf-pill" style="animation-delay:${0.45 + idx * 0.05}s">${n}</span>`).join('')}
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div style="text-align:center;">
+              <div class="stemleaf-legend">สัญลักษณ์: 1 | 2 หมายถึง 12 นาที</div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderRawChipsHTML() {
+        return `
+          <div class="raw-chips-grid">
+            ${RAW_DATA.map((val, idx) => `
+              <div class="raw-chip" style="animation-delay:${idx * 0.04}s">
+                <span class="num">${val}</span>
+                <span class="unit">นาที</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      /* ---------------------------------------------------------
+         5. SPARKLE CELEBRATION EFFECT
+         --------------------------------------------------------- */
+      function burstSparkles() {
+        const layer = document.getElementById('sparkleLayer');
+        const colors = ['#FF6FAF', '#B98EFF', '#6EC8FF', '#FF9ECA', '#FFFFFF'];
+        const cx = window.innerWidth / 2;
+        const cy = window.innerHeight / 2.2;
+
+        for (let i = 0; i < 18; i++) {
+          const el = document.createElement('div');
+          el.className = 'sparkle-star';
+          const angle = (Math.PI * 2 * i) / 18 + (Math.random() - 0.5) * 0.3;
+          const dist = 90 + Math.random() * 140;
+          const tx = Math.cos(angle) * dist + 'px';
+          const ty = Math.sin(angle) * dist + 'px';
+          const size = 16 + Math.random() * 16;
+          const color = colors[i % colors.length];
+
+          el.style.left = cx + 'px';
+          el.style.top = cy + 'px';
+          el.style.setProperty('--tx', tx);
+          el.style.setProperty('--ty', ty);
+          el.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${color}"><polygon points="12,2 15,9 22,10 17,15 18,22 12,18.5 6,22 7,15 2,10 9,9"/></svg>`;
+          layer.appendChild(el);
+          setTimeout(() => el.remove(), 1200);
+        }
+      }
+
+      /* ---------------------------------------------------------
+         6. NAVIGATION & SCENE RENDERING
+         --------------------------------------------------------- */
+      function goToScene(num) {
+        state.scene = num;
+
+        // Toggle active scene
+        for (let i = 0; i <= 4; i++) {
+          document.getElementById('scene' + i).classList.toggle('active', i === num);
+        }
+
+        // Update Progress Bar
+        document.querySelectorAll('#progressSteps .step-pill').forEach(pill => {
+          const s = Number(pill.dataset.step);
+          pill.classList.remove('active', 'done');
+          if (s === num) pill.classList.add('active');
+          else if (s < num) pill.classList.add('done');
+        });
+
+        // Update Back Button state
+        document.getElementById('btnBack').disabled = (num === 0);
+
+        if (num === 2) {
+          renderOrganizerMode(state.m2Mode);
+        }
+        if (num === 3) {
+          renderMission3Question();
+        }
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      /* ---------------------------------------------------------
+         7. MISSION 1 LOGIC
+         --------------------------------------------------------- */
+      function buildMission1Cards() {
+        const grid = document.getElementById('studentsGrid');
+        grid.innerHTML = RAW_DATA.map((time, idx) => `
+          <button type="button" class="student-card" data-time="${time}" aria-label="นักเรียนคนที่ ${idx + 1} เวลารอ ${time} นาที">
+            <div class="student-avatar">${createStudentAvatarSVG(idx)}</div>
+            <span class="student-label">คนที่ ${idx + 1}</span>
+            <span class="student-time-badge">${time} นาที</span>
+          </button>
+        `).join('');
+
+        grid.querySelectorAll('.student-card').forEach(card => {
+          card.addEventListener('click', () => {
+            card.classList.toggle('user-marked');
+          });
+        });
+      }
+
+      function setupMission1Choices() {
+        const choices = document.querySelectorAll('#m1Choices .choice-card');
+        const fb = document.getElementById('m1Feedback');
+        const fbText = document.getElementById('m1FeedbackText');
+        const nextWrap = document.getElementById('m1NextWrap');
+
+        choices.forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (state.m1Solved) return;
+            const val = btn.dataset.val;
+
+            choices.forEach(c => c.classList.remove('is-wrong'));
+
+            if (val === '12') {
+              state.m1Solved = true;
+              btn.classList.add('is-correct');
+              choices.forEach(c => { if (c !== btn) c.disabled = true; });
+
+              // Highlight the three 12-minute student cards
+              document.querySelectorAll('#studentsGrid .student-card').forEach(card => {
+                if (card.dataset.time === '12') {
+                  card.classList.add('correct-highlight');
+                }
+              });
+
+              fb.className = 'feedback-box show encourage';
+              fbText.textContent = 'ถูกต้องเลยค่ะ! ระยะเวลารอ 12 นาที ปรากฏซ้ำมากที่สุดถึง 3 คนเลยนะคะ';
+              nextWrap.style.display = 'flex';
+              burstSparkles();
+            } else {
+              btn.classList.add('is-wrong');
+              fb.className = 'feedback-box show hint';
+              fbText.textContent = 'ลองสังเกตตัวเลขที่ปรากฏซ้ำกันอีกครั้งนะคะ';
+            }
+          });
+        });
+      }
+
+      /* ---------------------------------------------------------
+         8. MISSION 2 LOGIC
+         --------------------------------------------------------- */
+      function renderOrganizerMode(mode) {
+        state.m2Mode = mode;
+        state.m2Explored[mode] = true;
+
+        document.querySelectorAll('#modeButtons .mode-btn').forEach(btn => {
+          const m = btn.dataset.mode;
+          btn.classList.toggle('active', m === mode);
+          if (state.m2Explored[m]) btn.classList.add('explored');
+        });
+
+        const stage = document.getElementById('organizerStage');
+        if (mode === 'raw') {
+          stage.innerHTML = renderRawChipsHTML();
+        } else if (mode === 'dot') {
+          stage.innerHTML = renderDotPlotHTML([], false);
+        } else if (mode === 'stem') {
+          stage.innerHTML = renderStemLeafHTML(false);
+        }
+      }
+
+      /* ---------------------------------------------------------
+         9. MISSION 3 LOGIC
+         --------------------------------------------------------- */
+      function renderMission3Question() {
+        const q = M3_QUESTIONS[state.m3Index];
+        const solved = state.m3Solved[state.m3Index];
+
+        document.getElementById('m3Counter').textContent = `คำถามที่ ${state.m3Index + 1}/3`;
+        document.getElementById('m3QuestionText').textContent = q.text;
+        document.getElementById('m3DotPlotStage').innerHTML = renderDotPlotHTML(solved ? q.highlightValues : [], false);
+
+        const choicesWrap = document.getElementById('m3Choices');
+        const fb = document.getElementById('m3Feedback');
+        const fbText = document.getElementById('m3FeedbackText');
+        const nextWrap = document.getElementById('m3NextWrap');
+        const nextBtn = document.getElementById('btnM3Next');
+
+        choicesWrap.innerHTML = q.choices.map(c => `
+          <button type="button" class="choice-card ${solved && c.value === q.correct ? 'is-correct' : ''}" data-val="${c.value}" ${solved && c.value !== q.correct ? 'disabled' : ''}>
+            ${c.label}
+          </button>
+        `).join('');
+
+        if (solved) {
+          fb.className = 'feedback-box show encourage';
+          fbText.textContent = q.praise;
+          nextWrap.style.display = 'flex';
+          nextBtn.textContent = state.m3Index < 2 ? 'ข้อถัดไป →' : 'ไปหน้าสรุปภารกิจ →';
+        } else {
+          fb.className = 'feedback-box';
+          fbText.textContent = '';
+          nextWrap.style.display = 'none';
+        }
+
+        choicesWrap.querySelectorAll('.choice-card').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (state.m3Solved[state.m3Index]) return;
+            const val = btn.dataset.val;
+            choicesWrap.querySelectorAll('.choice-card').forEach(c => c.classList.remove('is-wrong'));
+
+            if (val === q.correct) {
+              state.m3Solved[state.m3Index] = true;
+              btn.classList.add('is-correct');
+              choicesWrap.querySelectorAll('.choice-card').forEach(c => {
+                if (c !== btn) c.disabled = true;
+              });
+
+              document.getElementById('m3DotPlotStage').innerHTML = renderDotPlotHTML(q.highlightValues, false);
+              fb.className = 'feedback-box show encourage';
+              fbText.textContent = q.praise;
+              nextWrap.style.display = 'flex';
+              nextBtn.textContent = state.m3Index < 2 ? 'ข้อถัดไป →' : 'ไปหน้าสรุปภารกิจ →';
+              burstSparkles();
+            } else {
+              btn.classList.add('is-wrong');
+              fb.className = 'feedback-box show hint';
+              fbText.textContent = q.wrongHint;
+            }
+          });
+        });
+      }
+
+      /* ---------------------------------------------------------
+         10. CONTEXTUAL HINTS, RESET & FULLSCREEN
+         --------------------------------------------------------- */
+      function getContextualHint() {
+        if (state.scene === 0) {
+          return 'กดปุ่ม “เริ่มภารกิจ” ด้านล่าง เพื่อเข้าไปสำรวจข้อมูลเวลารอซื้ออาหารในโรงอาหารกันเลยค่ะ';
+        }
+        if (state.scene === 1) {
+          return 'ลองแตะที่การ์ดนักเรียนที่มีตัวเลขเหมือนกัน แล้วนับดูว่าตัวเลขใดปรากฏซ้ำกันมากที่สุดนะคะ';
+        }
+        if (state.scene === 2) {
+          return 'ลองกดปุ่ม “แผนภาพจุด” และ “แผนภาพต้น–ใบ” เพื่อเปรียบเทียบดูว่าเมื่อจัดระเบียบข้อมูลแล้ว อ่านค่าได้ง่ายขึ้นอย่างไรบ้างค่ะ';
+        }
+        if (state.scene === 3) {
+          return M3_QUESTIONS[state.m3Index].wrongHint;
+        }
+        return 'นักเรียนทำภารกิจครบแล้วค่ะ สามารถกด “เสร็จสิ้นกิจกรรม” หรือ “เล่นอีกครั้ง” เพื่อทบทวนได้เลยนะคะ';
+      }
+
+      function resetGame() {
+        state.scene = 0;
+        state.m1Solved = false;
+        state.m2Mode = 'raw';
+        state.m2Explored = { raw: true, dot: false, stem: false };
+        state.m3Index = 0;
+        state.m3Solved = [false, false, false];
+
+        // Reset Mission 1 UI
+        buildMission1Cards();
+        document.querySelectorAll('#m1Choices .choice-card').forEach(c => {
+          c.disabled = false;
+          c.classList.remove('is-correct', 'is-wrong');
+        });
+        document.getElementById('m1Feedback').className = 'feedback-box';
+        document.getElementById('m1NextWrap').style.display = 'none';
+
+        // Reset Mission 2 UI
+        document.querySelectorAll('#modeButtons .mode-btn').forEach(btn => {
+          const isRaw = btn.dataset.mode === 'raw';
+          btn.classList.toggle('active', isRaw);
+          btn.classList.toggle('explored', isRaw);
+        });
+
+        goToScene(0);
+      }
+
+      function toggleFullscreen() {
+        const doc = document;
+        const docEl = document.documentElement;
+        try {
+          if (!doc.fullscreenElement && !doc.webkitFullscreenElement) {
+            if (docEl.requestFullscreen) {
+              docEl.requestFullscreen().catch(() => showFullscreenFallback());
+            } else if (docEl.webkitRequestFullscreen) {
+              docEl.webkitRequestFullscreen();
+            } else {
+              showFullscreenFallback();
+            }
+          } else {
+            if (doc.exitFullscreen) doc.exitFullscreen();
+            else if (doc.webkitExitFullscreen) doc.webkitExitFullscreen();
+          }
+        } catch (e) {
+          showFullscreenFallback();
+        }
+      }
+
+      function showFullscreenFallback() {
+        document.getElementById('hintModalTitle').textContent = 'โหมดเต็มหน้าจอ';
+        document.getElementById('hintModalText').textContent = 'เบราว์เซอร์หรือหน้าต่างฝังตัวนี้อาจจำกัดโหมดเต็มหน้าจออัตโนมัติ นักเรียนสามารถใช้งานในขนาดหน้าจอปัจจุบันได้อย่างสมบูรณ์เลยค่ะ';
+        document.getElementById('hintModal').classList.add('open');
+      }
+
+      /* ---------------------------------------------------------
+         11. INITIALIZATION & EVENT BINDING
+         --------------------------------------------------------- */
+      function init() {
+        // Inject static SVGs
+        document.getElementById('heroIllustration').innerHTML = createHeroFoodCourtSVG();
+        document.getElementById('satyIntroAvatar').innerHTML = createSatySVG('happy', false);
+        document.getElementById('iconStartMagnifier').innerHTML = createIconSVG('magnifier');
+        document.getElementById('iconStartClock').innerHTML = createIconSVG('clock');
+
+        document.getElementById('m1FeedbackAvatar').innerHTML = createSatySVG('happy', false);
+        document.getElementById('iconModeRaw').innerHTML = createIconSVG('modeRaw');
+        document.getElementById('iconModeDot').innerHTML = createIconSVG('modeDot');
+        document.getElementById('iconModeStem').innerHTML = createIconSVG('modeStem');
+        document.getElementById('satyM2Avatar').innerHTML = createSatySVG('thinking', false);
+        document.getElementById('m3FeedbackAvatar').innerHTML = createSatySVG('happy', false);
+
+        document.getElementById('satyOutroFull').innerHTML = createSatySVG('celebrate', true);
+        document.getElementById('outroMiniDot').innerHTML = renderDotPlotHTML([], true);
+        document.getElementById('outroMiniStem').innerHTML = renderStemLeafHTML(true);
+
+        document.getElementById('hintModalAvatar').innerHTML = createSatySVG('thinking', false);
+        document.getElementById('finishModalAvatar').innerHTML = createSatySVG('celebrate', false);
+
+        buildMission1Cards();
+        setupMission1Choices();
+
+        // Scene Navigation Buttons
+        document.getElementById('btnStartGame').addEventListener('click', () => goToScene(1));
+        document.getElementById('btnToMission2').addEventListener('click', () => goToScene(2));
+        document.getElementById('btnToMission3').addEventListener('click', () => goToScene(3));
+
+        // Mission 2 Mode Buttons
+        document.querySelectorAll('#modeButtons .mode-btn').forEach(btn => {
+          btn.addEventListener('click', () => renderOrganizerMode(btn.dataset.mode));
+        });
+
+        // Mission 3 Next Button
+        document.getElementById('btnM3Next').addEventListener('click', () => {
+          if (state.m3Index < 2) {
+            state.m3Index++;
+            renderMission3Question();
+          } else {
+            goToScene(4);
+            burstSparkles();
+          }
+        });
+
+        // Top Bar Controls
+        document.getElementById('btnBack').addEventListener('click', () => {
+          if (state.scene === 3 && state.m3Index > 0) {
+            state.m3Index--;
+            renderMission3Question();
+          } else if (state.scene > 0) {
+            goToScene(state.scene - 1);
+          }
+        });
+
+        document.getElementById('btnHint').addEventListener('click', () => {
+          document.getElementById('hintModalTitle').textContent = 'คำใบ้จาก SATY';
+          document.getElementById('hintModalText').textContent = getContextualHint();
+          document.getElementById('hintModal').classList.add('open');
+        });
+
+        document.getElementById('btnCloseHint').addEventListener('click', () => {
+          document.getElementById('hintModal').classList.remove('open');
+        });
+
+        document.getElementById('btnRestart').addEventListener('click', resetGame);
+        document.getElementById('btnFullscreen').addEventListener('click', toggleFullscreen);
+
+        // Outro Buttons
+        document.getElementById('btnFinishActivity').addEventListener('click', () => {
+          burstSparkles();
+          document.getElementById('finishModal').classList.add('open');
+        });
+        document.getElementById('btnCloseFinish').addEventListener('click', () => {
+          document.getElementById('finishModal').classList.remove('open');
+        });
+        document.getElementById('btnPlayAgain').addEventListener('click', resetGame);
+        document.getElementById('btnReplayFromModal').addEventListener('click', () => {
+          document.getElementById('finishModal').classList.remove('open');
+          resetGame();
+        });
+
+        // Close modals on backdrop click
+        ['hintModal', 'finishModal'].forEach(id => {
+          const modal = document.getElementById(id);
+          modal.addEventListener('click', e => {
+            if (e.target === modal) modal.classList.remove('open');
+          });
+        });
+
+        // Sync fullscreen button label
+        document.addEventListener('fullscreenchange', () => {
+          const isFs = !!document.fullscreenElement;
+          document.getElementById('fsLabel').textContent = isFs ? 'ออกเต็มจอ' : 'เต็มหน้าจอ';
+        });
+
+        // Initial state
+        document.getElementById('btnBack').disabled = true;
+      }
+
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
