@@ -146,7 +146,7 @@
     }
 
     /* =========================================================
-       PROGRESS HEADER
+       PROGRESS HEADER (CLICKABLE STEPPER)
        ========================================================= */
     .progress-card {
       background: var(--bg-surface);
@@ -196,15 +196,21 @@
       font-size: 0.74rem;
       font-weight: 600;
       text-align: center;
-      padding: 4px 4px;
+      padding: 5px 4px;
       border-radius: 6px;
-      color: var(--text-light);
+      color: var(--text-muted);
       background: var(--bg-subtle);
       border: 1px solid transparent;
       transition: all 0.2s ease;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      cursor: pointer;
+    }
+
+    .step-item:hover {
+      border-color: var(--border-pink);
+      color: var(--primary);
     }
 
     .step-item.done {
@@ -296,16 +302,11 @@
       color: #FFFFFF;
       font-size: 0.94rem;
       font-weight: 600;
-      transition: background 0.15s ease, transform 0.12s ease, opacity 0.15s ease;
+      transition: background 0.15s ease, transform 0.12s ease;
     }
 
-    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
-    .btn-primary:active:not(:disabled) { transform: scale(0.98); }
-    .btn-primary:disabled {
-      opacity: 0.42;
-      cursor: not-allowed;
-      background: #9CA3AF;
-    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:active { transform: scale(0.98); }
 
     .btn-secondary {
       display: inline-flex;
@@ -432,13 +433,6 @@
       cursor: default;
     }
 
-    .data-card.highlight-repeat {
-      background: var(--secondary);
-      border-color: var(--primary);
-    }
-
-    .data-card.dimmed { opacity: 0.35; }
-
     .card-avatar {
       width: 28px; height: 28px; border-radius: 50%;
       background: var(--bg-subtle); display: flex; align-items: center; justify-content: center;
@@ -469,7 +463,6 @@
       padding: 3px 10px; border-radius: 7px; background: var(--bg-surface);
       border: 1px solid var(--border); font-size: 0.84rem; font-weight: 700; color: var(--text-main);
     }
-    .val-chip.hl { background: var(--secondary); border-color: var(--primary); color: var(--primary); }
 
     /* Prompt & Feedback */
     .prompt-box {
@@ -546,7 +539,7 @@
     }
 
     .chart-inner {
-      min-width: 760px; /* Equal scale for 26 columns (10..35) */
+      min-width: 760px;
     }
 
     .dot-columns {
@@ -554,7 +547,7 @@
       grid-template-columns: repeat(26, minmax(0, 1fr));
       gap: 2px;
       align-items: end;
-      min-height: 224px; /* Enough vertical space for 9 stacked dots (9 * 20px + padding) */
+      min-height: 224px;
       padding: 12px 2px 0;
       border-bottom: 1.5px solid #D1D5DB;
     }
@@ -700,9 +693,7 @@
 
     .stem-table tr:last-child td { border-bottom: none; }
 
-    .stem-row-drop {
-      transition: background 0.15s ease;
-    }
+    .stem-row-drop { transition: background 0.15s ease; }
     .stem-row-drop.clickable-row { cursor: pointer; }
     .stem-row-drop.clickable-row:hover, .stem-row-drop.drop-over { background: #FDF2F8; }
 
@@ -862,7 +853,7 @@
       </div>
     </header>
 
-    <!-- PROGRESS HEADER -->
+    <!-- PROGRESS HEADER (CLICKABLE TO JUMP ANYWHERE) -->
     <div class="progress-card">
       <div class="progress-meta">
         <span id="progressLabel">เริ่มต้นกิจกรรม</span>
@@ -872,12 +863,12 @@
         <div class="progress-fill" id="progressFill"></div>
       </div>
       <div class="step-dots" id="stepDots">
-        <div class="step-item active" data-step="0">เริ่มต้น</div>
-        <div class="step-item" data-step="1">ภารกิจ 1</div>
-        <div class="step-item" data-step="2">ภารกิจ 2</div>
-        <div class="step-item" data-step="3">ภารกิจ 3</div>
-        <div class="step-item" data-step="4">ภารกิจ 4</div>
-        <div class="step-item" data-step="5">สรุป</div>
+        <button type="button" class="step-item active" data-step="0">เริ่มต้น</button>
+        <button type="button" class="step-item" data-step="1">ภารกิจ 1</button>
+        <button type="button" class="step-item" data-step="2">ภารกิจ 2</button>
+        <button type="button" class="step-item" data-step="3">ภารกิจ 3</button>
+        <button type="button" class="step-item" data-step="4">ภารกิจ 4</button>
+        <button type="button" class="step-item" data-step="5">สรุป</button>
       </div>
     </div>
 
@@ -924,8 +915,8 @@
 
         <div class="scene-footer">
           <button type="button" class="btn-secondary" id="btnM1Prev">← ย้อนกลับ</button>
-          <span class="footer-status" id="m1FooterStatus">กรุณาเปิดเผยข้อมูลให้ครบ 24 คนเพื่อไปต่อ</span>
-          <button type="button" class="btn-primary" id="btnM1Next" disabled>ถัดไป (ภารกิจที่ 2) →</button>
+          <span class="footer-status" id="m1FooterStatus">เปิดเผยข้อมูลแล้ว 0/24 คน</span>
+          <button type="button" class="btn-primary" id="btnM1Next">ถัดไป (ภารกิจที่ 2) →</button>
         </div>
       </section>
 
@@ -966,8 +957,8 @@
 
         <div class="scene-footer">
           <button type="button" class="btn-secondary" id="btnM2Prev">← ย้อนกลับ</button>
-          <span class="footer-status" id="m2FooterStatus">จัดวางข้อมูลให้ครบ 24 จุดเพื่อปลดล็อกปุ่มถัดไป</span>
-          <button type="button" class="btn-primary" id="btnM2Next" disabled>ถัดไป (ภารกิจที่ 3) →</button>
+          <span class="footer-status" id="m2FooterStatus">วางข้อมูลแล้ว 0/24 จุด</span>
+          <button type="button" class="btn-primary" id="btnM2Next">ถัดไป (ภารกิจที่ 3) →</button>
         </div>
       </section>
 
@@ -977,7 +968,7 @@
           <div>
             <div class="eyebrow">ภารกิจที่ 3 จาก 4</div>
             <h2 class="scene-title">สร้างและจัดเรียงแผนภาพต้น–ใบ (24 ใบ)</h2>
-            <p class="scene-desc" id="m3SubDesc">แยกหลักสิบเป็น “ต้น” และหลักหน่วยเป็น “ใบ” โดยลากการ์ดหรือแตะแถวต้นที่ตรงกัน จากนั้นเรียงใบจากน้อยไปมาก</p>
+            <p class="scene-desc">แยกหลักสิบเป็น “ต้น” และหลักหน่วยเป็น “ใบ” โดยลากการ์ดหรือแตะแถวต้นที่ตรงกัน จากนั้นเรียงใบจากน้อยไปมาก</p>
           </div>
           <span class="counter-pill" id="m3Counter">จัดกลุ่มแล้ว 0/24 ใบ</span>
         </div>
@@ -1010,8 +1001,8 @@
 
         <div class="scene-footer">
           <button type="button" class="btn-secondary" id="btnM3Prev">← ย้อนกลับ</button>
-          <span class="footer-status" id="m3FooterStatus">จัดกลุ่มครบ 24 ใบและเรียงใบทุกแถวจากน้อยไปมาก</span>
-          <button type="button" class="btn-primary" id="btnM3Next" disabled>ถัดไป (ภารกิจที่ 4) →</button>
+          <span class="footer-status" id="m3FooterStatus">จัดกลุ่มแล้ว 0/24 ใบ</span>
+          <button type="button" class="btn-primary" id="btnM3Next">ถัดไป (ภารกิจที่ 4) →</button>
         </div>
       </section>
 
@@ -1043,7 +1034,7 @@
         <div class="scene-footer">
           <button type="button" class="btn-secondary" id="btnM4Prev">← ย้อนกลับ</button>
           <span class="footer-status" id="m4FooterStatus">คำถามที่ 1 จาก 5</span>
-          <button type="button" class="btn-primary" id="btnM4Next" disabled>ข้อถัดไป →</button>
+          <button type="button" class="btn-primary" id="btnM4Next">ข้อถัดไป →</button>
         </div>
       </section>
 
@@ -1269,19 +1260,15 @@
          ========================================================= */
       const state = {
         scene: 0,
-        // Mission 1
         m1Revealed: Array(TOTAL_COUNT).fill(false),
         m1Collected: [],
-        // Mission 2 (Unique ID per card)
         m2Cards: [],
         m2SelectedId: null,
         m2Freq: {},
-        // Mission 3 (Unique ID per card + Leaf sorting)
         m3Cards: [],
         m3SelectedId: null,
-        m3Stems: { 1: [], 2: [], 3: [] }, // Array of { id, val, leaf }
+        m3Stems: { 1: [], 2: [], 3: [] },
         m3Sorted: { 1: false, 2: false, 3: false },
-        // Mission 4
         m4View: 'dot',
         m4Idx: 0,
         m4Solved: Array(M4_QS.length).fill(false)
@@ -1332,7 +1319,6 @@
               <rect width="212" height="140" rx="12" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1.5"/>
               <text x="16" y="24" font-size="11" font-weight="700" fill="#6B7280" font-family="sans-serif">ข้อมูล 24 ค่า (10–35 นาที)</text>
               <line x1="16" y1="118" x2="196" y2="118" stroke="#D1D5DB" stroke-width="1.5"/>
-              <!-- Preview dots: 15 (3), 22 (5), 30 (9) -->
               <text x="52" y="131" text-anchor="middle" font-size="9" fill="#6B7280" font-family="sans-serif">15</text>
               <circle cx="52" cy="109" r="3.5" fill="#F472B6"/>
               <circle cx="52" cy="100" r="3.5" fill="#F472B6"/>
@@ -1440,18 +1426,15 @@
         }
 
         const banner = document.getElementById('m1DoneBanner');
-        const nextBtn = document.getElementById('btnM1Next');
         const status = document.getElementById('m1FooterStatus');
 
         if (done) {
           banner.className = 'inline-feedback show ok';
           banner.textContent = 'สำรวจข้อมูลครบทั้ง 24 คนแล้ว จะเห็นว่าข้อมูลจำนวนมากที่ยังไม่ได้จัดเรียงทำให้สังเกตความถี่ได้ยาก ไปจัดระเบียบด้วยแผนภาพจุดกันต่อ';
-          nextBtn.disabled = false;
           status.textContent = 'ภารกิจที่ 1 สำเร็จ (24/24)';
         } else {
           banner.className = 'inline-feedback';
-          nextBtn.disabled = true;
-          status.textContent = `เปิดเผยข้อมูลแล้ว ${count}/${TOTAL_COUNT} คน`;
+          status.textContent = `เปิดเผยข้อมูลแล้ว ${count}/${TOTAL_COUNT} คน (กดถัดไปเพื่อข้ามได้)`;
         }
       }
 
@@ -1463,7 +1446,6 @@
         const remaining = state.m2Cards.filter(c => !c.placed);
         const allPlaced = placedCount === TOTAL_COUNT;
 
-        // Ensure a valid selected card if any remain
         if (!allPlaced && !remaining.some(c => c.id === state.m2SelectedId)) {
           state.m2SelectedId = remaining[0].id;
         }
@@ -1489,7 +1471,6 @@
           deckEl.querySelectorAll('.num-card').forEach(attachM2Drag);
         }
 
-        // Render Dot Plot Columns (10..35)
         const colsEl = document.getElementById('m2Cols');
         const axisEl = document.getElementById('m2Axis');
         let colsHTML = '', axisHTML = '';
@@ -1515,19 +1496,15 @@
         colsEl.querySelectorAll('.dot-col').forEach(el => el.addEventListener('click', () => onTargetTap(Number(el.dataset.val))));
         axisEl.querySelectorAll('.axis-tick').forEach(el => el.addEventListener('click', () => onTargetTap(Number(el.dataset.val))));
 
-        // Enable Next immediately when all 24 dots are placed
-        const nextBtn = document.getElementById('btnM2Next');
         const fb = document.getElementById('m2Feedback');
         const status = document.getElementById('m2FooterStatus');
 
         if (allPlaced) {
-          nextBtn.disabled = false;
           status.textContent = 'จัดวางครบ 24 จุดสำเร็จ พร้อมไปภารกิจที่ 3';
           fb.className = 'inline-feedback show ok';
-          fb.textContent = 'จัดระเบียบข้อมูลครบ 24 จุดแล้ว! สังเกตความถี่ที่ชัดเจน: 15 นาที (3 จุด), 22 นาที (5 จุด) และ 30 นาที (9 จุด) สามารถแตะกลุ่มจุดเพื่อตรวจสอบหรือกดถัดไปได้ทันที';
+          fb.textContent = 'จัดระเบียบข้อมูลครบ 24 จุดแล้ว! สังเกตความถี่ที่ชัดเจน: 15 นาที (3 จุด), 22 นาที (5 จุด) และ 30 นาที (9 จุด)';
         } else {
-          nextBtn.disabled = true;
-          status.textContent = `วางข้อมูลแล้ว ${placedCount}/${TOTAL_COUNT} จุด`;
+          status.textContent = `วางข้อมูลแล้ว ${placedCount}/${TOTAL_COUNT} จุด (กดถัดไปเพื่อข้ามได้)`;
         }
       }
 
@@ -1553,9 +1530,7 @@
           state.m2SelectedId = nextCard ? nextCard.id : null;
           fb.className = 'inline-feedback';
 
-          if (!nextCard) {
-            AudioFX.complete();
-          }
+          if (!nextCard) AudioFX.complete();
           renderM2();
         } else {
           AudioFX.click();
@@ -1625,13 +1600,6 @@
       /* =========================================================
          8. MISSION 3: STEM-AND-LEAF BUILDER (24 UNIQUE CARDS + SORT)
          ========================================================= */
-      function isLeafArraySorted(arr) {
-        for (let i = 1; i < arr.length; i++) {
-          if (arr[i].leaf < arr[i - 1].leaf) return false;
-        }
-        return true;
-      }
-
       function checkM3Complete() {
         const allPlaced = state.m3Cards.every(c => c.placed);
         if (!allPlaced) return false;
@@ -1679,7 +1647,6 @@
           deckEl.querySelectorAll('.num-card').forEach(attachM3Drag);
         }
 
-        // Render 3 Stem Rows
         const tbody = document.getElementById('m3StemBody');
         const ranges = { 1: '10–19', 2: '20–29', 3: '30–39' };
 
@@ -1708,7 +1675,6 @@
           `;
         }).join('');
 
-        // Bind stem row taps (when placing cards)
         if (!allPlaced) {
           tbody.querySelectorAll('tr[data-stem]').forEach(tr => {
             tr.addEventListener('click', (e) => {
@@ -1720,7 +1686,6 @@
           });
         }
 
-        // Bind leaf inspection
         tbody.querySelectorAll('.leaf-btn').forEach(btn => {
           btn.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -1731,7 +1696,6 @@
           });
         });
 
-        // Bind sort buttons
         tbody.querySelectorAll('[data-sortstem]').forEach(btn => {
           btn.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -1739,32 +1703,25 @@
             state.m3Stems[stem].sort((a, b) => a.leaf - b.leaf);
             state.m3Sorted[stem] = true;
             AudioFX.whoosh();
-            if (checkM3Complete()) {
-              AudioFX.complete();
-            }
+            if (checkM3Complete()) AudioFX.complete();
             renderM3();
           });
         });
 
-        // Update Next Button & Feedback
         const complete = checkM3Complete();
-        const nextBtn = document.getElementById('btnM3Next');
         const fb = document.getElementById('m3Feedback');
         const status = document.getElementById('m3FooterStatus');
 
         if (complete) {
-          nextBtn.disabled = false;
           status.textContent = 'สร้างและเรียงแผนภาพต้น–ใบครบ 24 ใบสำเร็จ';
           fb.className = 'inline-feedback show ok';
           fb.textContent = 'สร้างแผนภาพต้น–ใบครบ 24 ใบและเรียงใบจากน้อยไปมากถูกต้องแล้ว กดปุ่มถัดไปเพื่อเข้าสู่ภารกิจที่ 4 ได้ทันที';
         } else if (allPlaced) {
-          nextBtn.disabled = true;
-          status.textContent = 'กดปุ่ม “เรียงใบจากน้อยไปมาก” ในแต่ละแถวให้ครบเพื่อปลดล็อกปุ่มถัดไป';
+          status.textContent = 'กดปุ่ม “เรียงใบจากน้อยไปมาก” ในแต่ละแถว (หรือกดถัดไปเพื่อข้ามได้)';
           fb.className = 'inline-feedback show hint';
-          fb.textContent = 'จัดกลุ่มข้อมูลครบ 24 ใบแล้ว ขั้นตอนสุดท้ายให้กดปุ่ม “เรียงใบจากน้อยไปมาก” ในแต่ละแถวต้น';
+          fb.textContent = 'จัดกลุ่มข้อมูลครบ 24 ใบแล้ว กดปุ่ม “เรียงใบจากน้อยไปมาก” ในแต่ละแถวต้นเพื่อเรียงลำดับ';
         } else {
-          nextBtn.disabled = true;
-          status.textContent = `จัดกลุ่มแล้ว ${placedCount}/${TOTAL_COUNT} ใบ`;
+          status.textContent = `จัดกลุ่มแล้ว ${placedCount}/${TOTAL_COUNT} ใบ (กดถัดไปเพื่อข้ามได้)`;
         }
       }
 
@@ -1783,10 +1740,6 @@
 
           const nextCard = state.m3Cards.find(c => !c.placed);
           state.m3SelectedId = nextCard ? nextCard.id : null;
-
-          // If all 24 placed and any stem is already naturally sorted, still let user confirm or auto-check?
-          // Keep explicit sort button for any stem so learner actively practices sorting, or auto-mark if already sorted?
-          // Let's keep explicit "เรียงใบจากน้อยไปมาก" button on all 3 rows so learner clearly sees and triggers sorting!
           renderM3();
         } else {
           AudioFX.click();
@@ -1916,7 +1869,6 @@
 
         const nextBtn = document.getElementById('btnM4Next');
         nextBtn.textContent = state.m4Idx < M4_QS.length - 1 ? 'ข้อถัดไป →' : 'ไปหน้าสรุป →';
-        nextBtn.disabled = !solved;
 
         document.querySelectorAll('#m4Toggle button').forEach(b => {
           b.classList.toggle('active', b.dataset.view === state.m4View);
@@ -1997,7 +1949,6 @@
           </div>
         `;
 
-        // Full proportional SVG dot plot (10..35, up to 9 dots)
         const w = 720, h = 158, padX = 24, axisY = 132, stepX = (w - padX * 2) / 25;
         let ticks = '', dots = '';
         for (let v = MIN_VAL; v <= MAX_VAL; v++) {
@@ -2020,7 +1971,7 @@
          ========================================================= */
       function getHint() {
         if (state.scene === 0) return 'กดปุ่ม “เริ่มกิจกรรม” เพื่อเริ่มสำรวจข้อมูลนักเรียนทั้ง 24 คน';
-        if (state.scene === 1) return 'แตะการ์ดนักเรียนที่ยังเป็นเครื่องหมาย — เพื่อเปิดเผยข้อมูลให้ครบทั้ง 24 คน';
+        if (state.scene === 1) return 'แตะการ์ดนักเรียนที่ยังเป็นเครื่องหมาย — เพื่อเปิดเผยข้อมูล (หรือกดปุ่มถัดไปเพื่อข้ามไปภารกิจที่ 2 ได้)';
         if (state.scene === 2) return 'ลากการ์ดตัวเลขไปวางบนเส้นจำนวน 10–35 หรือแตะการ์ดที่ต้องการแล้วแตะตัวเลขเดียวกันบนเส้นจำนวน';
         if (state.scene === 3) return 'ดูเลขหลักสิบของการ์ดแล้ววางลงแถวต้น (1, 2 หรือ 3) เมื่อครบ 24 ใบให้กดปุ่ม “เรียงใบจากน้อยไปมาก” ทุกแถว';
         if (state.scene === 4) return M4_QS[state.m4Idx].hintMsg;
@@ -2055,6 +2006,15 @@
           AudioFX.unlock();
           AudioFX.click();
           goTo(1);
+        });
+
+        // Clickable Stepper Pills (Jump directly to any mission)
+        document.querySelectorAll('#stepDots .step-item').forEach(btn => {
+          btn.addEventListener('click', () => {
+            AudioFX.unlock();
+            AudioFX.whoosh();
+            goTo(Number(btn.dataset.step));
+          });
         });
 
         // Mission 1 Nav
