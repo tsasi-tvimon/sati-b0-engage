@@ -8,6 +8,7 @@
     /* =========================================================
        DESIGN SYSTEM: MODERN MINIMAL LEARNING DASHBOARD
        Primary: #DB2777 | Secondary: #FCE7F3 | Text: #1F2937
+       Correct: #10B981 | Wrong: #EF4444 | Pending: #F59E0B
        ========================================================= */
     :root {
       --primary: #DB2777;
@@ -21,6 +22,21 @@
       --text-light: #9CA3AF;
       --border: #E5E7EB;
       --border-pink: #FBCFE8;
+
+      --green-main: #10B981;
+      --green-dark: #065F46;
+      --green-bg: #ECFDF5;
+      --green-border: #6EE7B7;
+
+      --red-main: #EF4444;
+      --red-dark: #991B1B;
+      --red-bg: #FEF2F2;
+      --red-border: #FCA5A5;
+
+      --amber-main: #D97706;
+      --amber-bg: #FFFBEB;
+      --amber-border: #FDE68A;
+
       --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.04);
       --shadow-md: 0 4px 16px rgba(17, 24, 39, 0.05), 0 1px 3px rgba(17, 24, 39, 0.03);
       --radius-lg: 16px;
@@ -62,12 +78,51 @@
     }
 
     /* =========================================================
+       VISUAL FOCUS GUIDE (ปุ่มนำสายตา)
+       ========================================================= */
+    .focus-pulse {
+      animation: focusRing 1.6s ease-in-out infinite;
+    }
+    @keyframes focusRing {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(219, 39, 119, 0.42); }
+      50% { box-shadow: 0 0 0 7px rgba(219, 39, 119, 0); }
+    }
+
+    .guide-cue {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #FDF2F8;
+      border: 1.5px solid var(--border-pink);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #9D174D;
+    }
+
+    .cue-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--primary);
+      flex-shrink: 0;
+      animation: dotBeacon 1.4s ease-in-out infinite;
+    }
+    @keyframes dotBeacon {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(219, 39, 119, 0.55); }
+      50% { transform: scale(1.18); box-shadow: 0 0 0 6px rgba(219, 39, 119, 0); }
+    }
+
+    /* =========================================================
        LAYOUT SHELL & TOP BAR
+       Top-Left: Progress % | Top-Right: Sound, Hint, Fullscreen, Restart
        ========================================================= */
     .app {
       max-width: 980px;
       margin: 0 auto;
-      padding: 16px 16px 40px;
+      padding: 14px 16px 40px;
     }
 
     .topbar {
@@ -75,14 +130,21 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
       margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
       flex-wrap: wrap;
     }
 
-    .brand {
+    .top-left-progress {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
+      flex: 1;
+      min-width: 230px;
     }
 
     .brand-tag {
@@ -93,12 +155,44 @@
       background: var(--secondary);
       padding: 3px 9px;
       border-radius: 6px;
+      white-space: nowrap;
     }
 
-    .brand-name {
-      font-size: 0.92rem;
+    .progress-inline {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      max-width: 300px;
+    }
+
+    .progress-inline-text {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
       font-weight: 700;
-      color: var(--text-main);
+      color: var(--text-muted);
+    }
+
+    .progress-inline-text strong {
+      color: var(--primary);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: #F3F4F6;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .toolbar {
@@ -138,6 +232,16 @@
       color: var(--primary);
     }
 
+    .icon-btn.restart-btn {
+      border-color: var(--border-pink);
+      color: var(--primary);
+      background: #FDF8FA;
+    }
+    .icon-btn.restart-btn:hover {
+      background: var(--secondary);
+      border-color: var(--primary);
+    }
+
     .icon-btn svg {
       width: 15px;
       height: 15px;
@@ -145,67 +249,32 @@
       flex-shrink: 0;
     }
 
-    /* =========================================================
-       PROGRESS HEADER (CLICKABLE STEPPER)
-       ========================================================= */
-    .progress-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 12px 16px;
-      margin-bottom: 16px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .progress-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-    }
-
-    .progress-meta strong { color: var(--primary); }
-
-    .progress-track {
-      width: 100%;
-      height: 6px;
-      background: #F3F4F6;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 10px;
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--primary);
-      border-radius: 999px;
-      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
+    /* Stepper Bar with Completed / Incomplete Status */
     .step-dots {
       display: grid;
       grid-template-columns: repeat(6, 1fr);
       gap: 6px;
+      margin-bottom: 14px;
     }
 
     .step-item {
       font-size: 0.74rem;
       font-weight: 600;
       text-align: center;
-      padding: 5px 4px;
-      border-radius: 6px;
+      padding: 6px 4px;
+      border-radius: 8px;
       color: var(--text-muted);
-      background: var(--bg-subtle);
-      border: 1px solid transparent;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
       transition: all 0.2s ease;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
     }
 
     .step-item:hover {
@@ -214,14 +283,21 @@
     }
 
     .step-item.done {
-      color: var(--primary);
-      background: #FDF8FA;
-      border-color: var(--border-pink);
+      color: var(--green-dark);
+      background: var(--green-bg);
+      border-color: var(--green-border);
+    }
+
+    .step-item.incomplete {
+      color: var(--amber-main);
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
     }
 
     .step-item.active {
       color: #FFFFFF;
       background: var(--primary);
+      border-color: var(--primary);
     }
 
     /* =========================================================
@@ -261,7 +337,7 @@
       align-items: flex-start;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
       flex-wrap: wrap;
     }
 
@@ -294,13 +370,13 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      height: 44px;
-      padding: 0 22px;
+      gap: 6px;
+      height: 42px;
+      padding: 0 20px;
       border-radius: var(--radius-md);
       background: var(--primary);
       color: #FFFFFF;
-      font-size: 0.94rem;
+      font-size: 0.92rem;
       font-weight: 600;
       transition: background 0.15s ease, transform 0.12s ease;
     }
@@ -312,14 +388,14 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      height: 44px;
+      gap: 6px;
+      height: 42px;
       padding: 0 18px;
       border-radius: var(--radius-md);
       background: var(--bg-surface);
       border: 1px solid var(--border);
       color: var(--text-main);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 600;
       transition: all 0.15s ease;
     }
@@ -331,6 +407,48 @@
     .btn-secondary:active:not(:disabled) { transform: scale(0.98); }
     .btn-secondary:disabled { opacity: 0.4; cursor: not-allowed; }
 
+    .btn-skip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 42px;
+      padding: 0 18px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1px dashed #D1D5DB;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .btn-skip:hover {
+      background: #F3F4F6;
+      color: var(--text-main);
+      border-color: #9CA3AF;
+    }
+
+    .btn-reveal {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      background: var(--green-bg);
+      border: 1.5px solid var(--green-main);
+      color: var(--green-dark);
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-top: 10px;
+      transition: all 0.15s ease;
+      animation: fadeSlide 0.2s ease;
+    }
+    .btn-reveal:hover {
+      background: var(--green-main);
+      color: #FFFFFF;
+    }
+
     .btn-small {
       height: 32px;
       padding: 0 12px;
@@ -338,23 +456,20 @@
       border-radius: 8px;
     }
 
-    /* Footer Navigation */
+    /* 3-COLUMN FOOTER: LEFT (ย้อนกลับ) | CENTER (ข้าม) | RIGHT (ถัดไป) */
     .scene-footer {
-      display: flex;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       margin-top: 24px;
       padding-top: 18px;
       border-top: 1px solid var(--border);
-      flex-wrap: wrap;
     }
 
-    .footer-status {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      font-weight: 500;
-    }
+    .footer-left { display: flex; justify-content: flex-start; }
+    .footer-center { display: flex; justify-content: center; }
+    .footer-right { display: flex; justify-content: flex-end; gap: 8px; }
 
     /* =========================================================
        SCENE 0: INTRO
@@ -433,6 +548,10 @@
       cursor: default;
     }
 
+    .data-card.next-cue {
+      border-color: var(--primary);
+    }
+
     .card-avatar {
       width: 28px; height: 28px; border-radius: 50%;
       background: var(--bg-subtle); display: flex; align-items: center; justify-content: center;
@@ -464,7 +583,7 @@
       border: 1px solid var(--border); font-size: 0.84rem; font-weight: 700; color: var(--text-main);
     }
 
-    /* Prompt & Feedback */
+    /* Prompt & Feedback (GREEN CORRECT / RED WRONG) */
     .prompt-box {
       margin-top: 16px; padding: 16px; border-radius: var(--radius-md);
       border: 1px solid var(--border); background: var(--bg-surface);
@@ -474,27 +593,64 @@
     .choice-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 
     .choice-btn {
-      height: 44px; padding: 0 12px; border-radius: var(--radius-sm);
-      border: 1px solid var(--border); background: var(--bg-surface);
-      font-size: 0.92rem; font-weight: 600; color: var(--text-main); transition: all 0.15s ease;
+      height: 46px; padding: 0 12px; border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border); background: var(--bg-surface);
+      font-size: 0.92rem; font-weight: 600; color: var(--text-main);
+      transition: all 0.16s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
     .choice-btn:hover:not(:disabled) { border-color: var(--primary); background: #FDF8FA; }
-    .choice-btn.is-correct { background: var(--primary); border-color: var(--primary); color: #FFFFFF; }
-    .choice-btn.is-wrong { border-color: #9CA3AF; background: var(--bg-subtle); animation: subtleShake 0.3s ease; }
 
-    @keyframes subtleShake {
+    .choice-btn.is-correct {
+      background: var(--green-main);
+      border-color: var(--green-main);
+      color: #FFFFFF;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.22);
+      animation: correctPop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .choice-btn.is-wrong {
+      background: var(--red-bg);
+      border-color: var(--red-main);
+      color: var(--red-dark);
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18);
+      animation: wrongShake 0.36s ease;
+    }
+
+    @keyframes correctPop {
+      0% { transform: scale(0.95); }
+      50% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes wrongShake {
       0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-4px); }
-      75% { transform: translateX(4px); }
+      20% { transform: translateX(-6px); }
+      45% { transform: translateX(6px); }
+      70% { transform: translateX(-4px); }
+      85% { transform: translateX(4px); }
     }
 
     .inline-feedback {
-      margin-top: 12px; padding: 10px 14px; border-radius: var(--radius-sm);
-      font-size: 0.88rem; font-weight: 500; display: none;
+      margin-top: 12px; padding: 11px 14px; border-radius: var(--radius-sm);
+      font-size: 0.88rem; font-weight: 600; display: none;
     }
     .inline-feedback.show { display: block; animation: fadeSlide 0.2s ease; }
-    .inline-feedback.ok { background: var(--secondary); color: #9D174D; }
-    .inline-feedback.hint { background: var(--bg-subtle); border: 1px solid var(--border); color: var(--text-muted); }
+    .inline-feedback.ok {
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      color: var(--green-dark);
+    }
+    .inline-feedback.err {
+      background: var(--red-bg);
+      border: 1px solid var(--red-border);
+      color: var(--red-dark);
+    }
+    .inline-feedback.hint {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
 
     /* =========================================================
        SCENE 2: MISSION 2 — DOT PLOT (10–35, UP TO 9 DOTS HIGH)
@@ -518,7 +674,12 @@
     }
     .num-card:hover { border-color: var(--primary); transform: translateY(-2px); }
     .num-card.selected { background: var(--primary); border-color: var(--primary); color: #FFFFFF; transform: translateY(-2px); }
-    .num-card.rebound { animation: subtleShake 0.32s ease; }
+    .num-card.rebound {
+      background: var(--red-bg) !important;
+      border-color: var(--red-main) !important;
+      color: var(--red-dark) !important;
+      animation: wrongShake 0.36s ease;
+    }
 
     .drag-ghost {
       position: fixed; pointer-events: none; z-index: 2000;
@@ -538,9 +699,7 @@
       padding-bottom: 6px;
     }
 
-    .chart-inner {
-      min-width: 760px;
-    }
+    .chart-inner { min-width: 760px; }
 
     .dot-columns {
       display: grid;
@@ -565,6 +724,8 @@
     }
     .dot-col:hover, .dot-col.drop-over { background: #FDF2F8; }
     .dot-col.selected-col { background: var(--secondary); }
+    .dot-col.correct-col { background: var(--green-bg); }
+    .dot-col.correct-col .dot-node { background: var(--green-main); box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.28); }
     .dot-col.dimmed { opacity: 0.22; }
 
     .dot-stack {
@@ -606,6 +767,7 @@
     }
     .axis-tick:hover { background: var(--bg-subtle); color: var(--text-main); }
     .axis-tick.active { background: var(--secondary); color: var(--primary); font-weight: 700; }
+    .axis-tick.correct-tick { background: var(--green-bg); color: var(--green-dark); font-weight: 700; }
 
     .axis-caption {
       text-align: center;
@@ -744,14 +906,20 @@
       animation: dotPop 0.24s ease;
     }
     .leaf-btn:hover { border-color: var(--primary); background: #FDF2F8; }
-    .leaf-btn.selected { background: var(--primary); border-color: var(--primary); color: #FFFFFF; }
+    .leaf-btn.correct-leaf {
+      background: var(--green-main);
+      border-color: var(--green-main);
+      color: #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+    }
     .leaf-btn.dimmed { opacity: 0.22; }
 
     .sort-badge {
       font-size: 0.76rem;
       font-weight: 700;
-      color: var(--primary);
-      background: var(--secondary);
+      color: var(--green-dark);
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
       padding: 4px 10px;
       border-radius: 999px;
       white-space: nowrap;
@@ -766,12 +934,83 @@
     .stem-key strong { color: var(--primary); }
 
     /* =========================================================
-       SCENE 4 & 5
+       SCENE 4: QUESTION PILLS (SHOWS INCOMPLETE / DONE)
        ========================================================= */
     .m4-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .mini-seg { display: inline-flex; background: #F3F4F6; padding: 3px; border-radius: 8px; gap: 3px; }
     .mini-seg button { padding: 5px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); }
     .mini-seg button.active { background: var(--bg-surface); color: var(--primary); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+    .q-pills-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .q-pill-btn {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+    }
+    .q-pill-btn.done {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green-dark);
+    }
+    .q-pill-btn.incomplete {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber-main);
+    }
+    .q-pill-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    /* =========================================================
+       SCENE 5: SUMMARY + INCOMPLETE MISSION CHECKLIST
+       ========================================================= */
+    .incomplete-alert {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+    .incomplete-alert-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--amber-main);
+      margin-bottom: 8px;
+    }
+    .incomplete-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .jump-fix-btn {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--amber-main);
+      color: var(--amber-main);
+      font-size: 0.82rem;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+    .jump-fix-btn:hover {
+      background: var(--amber-main);
+      color: #FFFFFF;
+    }
 
     .compare-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
     .compare-card { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px; background: var(--bg-subtle); display: flex; flex-direction: column; gap: 10px; }
@@ -779,17 +1018,23 @@
     .compare-card h3 { margin: 0; font-size: 0.9rem; font-weight: 700; color: var(--text-main); }
 
     .summary-callout {
-      border-left: 3px solid var(--primary); background: #FDF8FA; padding: 14px 18px;
-      border-radius: 0 var(--radius-sm) var(--radius-sm) 0; margin-bottom: 16px;
-      font-size: 0.96rem; font-weight: 600; color: var(--text-main);
+      border-left: 3px solid var(--primary);
+      background: #FDF8FA;
+      padding: 16px 20px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.96rem;
+      color: var(--text-main);
     }
-
-    .explore-card {
-      border: 1px solid var(--border-pink); background: var(--secondary);
-      border-radius: var(--radius-md); padding: 18px 20px; text-align: center;
+    .summary-callout-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 4px;
     }
-    .explore-label { font-size: 0.76rem; font-weight: 700; color: var(--primary); letter-spacing: 0.04em; margin-bottom: 4px; }
-    .explore-q { margin: 0; font-size: 1.04rem; font-weight: 700; color: var(--text-main); }
+    .summary-callout p {
+      margin: 0;
+      font-weight: 600;
+    }
 
     /* MODALS */
     .modal-overlay {
@@ -815,61 +1060,59 @@
       .choice-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .compare-grid { grid-template-columns: 1fr; }
       .icon-btn span { display: none; }
+      .icon-btn.restart-btn span { display: inline; }
       .icon-btn { padding: 0 9px; }
       .step-item { font-size: 0.65rem; }
+      .btn-primary, .btn-secondary, .btn-skip { padding: 0 12px; font-size: 0.84rem; height: 40px; }
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <!-- TOP BAR -->
+    <!-- TOP BAR: LEFT = PROGRESS % (ONLY COMPLETED), RIGHT = SOUND / HINT / FULLSCREEN / RESTART -->
     <header class="topbar" role="banner">
-      <div class="brand">
+      <div class="top-left-progress">
         <span class="brand-tag">SATI × SATY</span>
-        <span class="brand-name">Data Lab</span>
+        <div class="progress-inline">
+          <div class="progress-inline-text">
+            <span>ความคืบหน้าที่สำเร็จ</span>
+            <strong id="progressPercent">0%</strong>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
       </div>
+
       <div class="toolbar">
         <button type="button" class="icon-btn active-tint" id="btnSound" title="เปิด–ปิดเสียง">
           <svg id="icoSoundOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
           <svg id="icoSoundOff" style="display:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
           <span>เสียง</span>
         </button>
-        <button type="button" class="icon-btn" id="btnTopBack" title="ย้อนกลับ">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-          <span>ย้อนกลับ</span>
-        </button>
         <button type="button" class="icon-btn" id="btnHint" title="คำใบ้">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
           <span>คำใบ้</span>
-        </button>
-        <button type="button" class="icon-btn" id="btnRestart" title="เล่นใหม่">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-          <span>เล่นใหม่</span>
         </button>
         <button type="button" class="icon-btn" id="btnFullscreen" title="เต็มหน้าจอ">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
           <span>เต็มจอ</span>
         </button>
+        <button type="button" class="icon-btn restart-btn" id="btnRestart" title="เริ่มใหม่">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+          <span>เริ่มใหม่</span>
+        </button>
       </div>
     </header>
 
-    <!-- PROGRESS HEADER (CLICKABLE TO JUMP ANYWHERE) -->
-    <div class="progress-card">
-      <div class="progress-meta">
-        <span id="progressLabel">เริ่มต้นกิจกรรม</span>
-        <strong id="progressPercent">0%</strong>
-      </div>
-      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-        <div class="progress-fill" id="progressFill"></div>
-      </div>
-      <div class="step-dots" id="stepDots">
-        <button type="button" class="step-item active" data-step="0">เริ่มต้น</button>
-        <button type="button" class="step-item" data-step="1">ภารกิจ 1</button>
-        <button type="button" class="step-item" data-step="2">ภารกิจ 2</button>
-        <button type="button" class="step-item" data-step="3">ภารกิจ 3</button>
-        <button type="button" class="step-item" data-step="4">ภารกิจ 4</button>
-        <button type="button" class="step-item" data-step="5">สรุป</button>
-      </div>
+    <!-- CLICKABLE STEPPER WITH DONE / INCOMPLETE INDICATORS -->
+    <div class="step-dots" id="stepDots">
+      <button type="button" class="step-item active" data-step="0">เริ่มต้น</button>
+      <button type="button" class="step-item" data-step="1" id="stepPill1">ภารกิจ 1</button>
+      <button type="button" class="step-item" data-step="2" id="stepPill2">ภารกิจ 2</button>
+      <button type="button" class="step-item" data-step="3" id="stepPill3">ภารกิจ 3</button>
+      <button type="button" class="step-item" data-step="4" id="stepPill4">ภารกิจ 4</button>
+      <button type="button" class="step-item" data-step="5" id="stepPill5">สรุป</button>
     </div>
 
     <!-- MAIN STAGE -->
@@ -884,7 +1127,7 @@
           <p class="intro-copy">
             “ลองสำรวจระยะเวลารอซื้ออาหารของนักเรียน 24 คน แล้วค้นหาว่าการจัดระเบียบข้อมูลด้วยแผนภาพจุดและแผนภาพต้น–ใบช่วยให้เราเห็นการกระจายและความถี่ของข้อมูลได้ชัดเจนขึ้นอย่างไร”
           </p>
-          <button type="button" class="btn-primary" id="btnStart">เริ่มกิจกรรม</button>
+          <button type="button" class="btn-primary focus-pulse" id="btnStart">เริ่มกิจกรรม →</button>
         </div>
       </section>
 
@@ -894,9 +1137,13 @@
           <div>
             <div class="eyebrow">ภารกิจที่ 1 จาก 4</div>
             <h2 class="scene-title">สำรวจข้อมูลระยะเวลารอซื้ออาหาร (24 คน)</h2>
-            <p class="scene-desc">แตะการ์ดนักเรียนเพื่อเปิดเผยข้อมูลระยะเวลารอซื้ออาหารให้ครบทั้ง 24 คน</p>
           </div>
           <span class="counter-pill" id="m1Counter">สำรวจแล้ว 0/24</span>
+        </div>
+
+        <div class="guide-cue">
+          <span class="cue-dot"></span>
+          <span id="m1GuideText">สิ่งที่ต้องทำตอนนี้ : แตะการ์ดนักเรียนที่ยังเป็นเครื่องหมาย — เพื่อเปิดเผยข้อมูลให้ครบทั้ง 24 คน</span>
         </div>
 
         <div class="student-grid" id="m1Grid"></div>
@@ -914,9 +1161,15 @@
         <div class="inline-feedback" id="m1DoneBanner"></div>
 
         <div class="scene-footer">
-          <button type="button" class="btn-secondary" id="btnM1Prev">← ย้อนกลับ</button>
-          <span class="footer-status" id="m1FooterStatus">เปิดเผยข้อมูลแล้ว 0/24 คน</span>
-          <button type="button" class="btn-primary" id="btnM1Next">ถัดไป (ภารกิจที่ 2) →</button>
+          <div class="footer-left">
+            <button type="button" class="btn-secondary" id="btnM1Prev">← ย้อนกลับ</button>
+          </div>
+          <div class="footer-center">
+            <button type="button" class="btn-skip" id="btnM1Skip">ข้าม</button>
+          </div>
+          <div class="footer-right">
+            <button type="button" class="btn-primary" id="btnM1Next">ถัดไป →</button>
+          </div>
         </div>
       </section>
 
@@ -926,9 +1179,13 @@
           <div>
             <div class="eyebrow">ภารกิจที่ 2 จาก 4</div>
             <h2 class="scene-title">จัดระเบียบข้อมูลด้วยแผนภาพจุด (10–35 นาที)</h2>
-            <p class="scene-desc">ลากการ์ดตัวเลขไปวางบนเส้นจำนวน หรือแตะการ์ดแล้วแตะตัวเลขเป้าหมายให้ครบทั้ง 24 จุด</p>
           </div>
           <span class="counter-pill" id="m2Counter">วางแล้ว 0/24 จุด</span>
+        </div>
+
+        <div class="guide-cue">
+          <span class="cue-dot"></span>
+          <span id="m2GuideText">สิ่งที่ต้องทำตอนนี้ : ลากการ์ดสีชมพูไปวางบนเส้นจำนวน หรือแตะตัวเลขบนเส้นจำนวนให้ตรงกับการ์ด</span>
         </div>
 
         <div class="deck-box" id="m2DeckBox">
@@ -956,9 +1213,15 @@
         <div class="inline-feedback" id="m2Feedback"></div>
 
         <div class="scene-footer">
-          <button type="button" class="btn-secondary" id="btnM2Prev">← ย้อนกลับ</button>
-          <span class="footer-status" id="m2FooterStatus">วางข้อมูลแล้ว 0/24 จุด</span>
-          <button type="button" class="btn-primary" id="btnM2Next">ถัดไป (ภารกิจที่ 3) →</button>
+          <div class="footer-left">
+            <button type="button" class="btn-secondary" id="btnM2Prev">← ย้อนกลับ</button>
+          </div>
+          <div class="footer-center">
+            <button type="button" class="btn-skip" id="btnM2Skip">ข้าม</button>
+          </div>
+          <div class="footer-right">
+            <button type="button" class="btn-primary" id="btnM2Next">ถัดไป →</button>
+          </div>
         </div>
       </section>
 
@@ -968,9 +1231,13 @@
           <div>
             <div class="eyebrow">ภารกิจที่ 3 จาก 4</div>
             <h2 class="scene-title">สร้างและจัดเรียงแผนภาพต้น–ใบ (24 ใบ)</h2>
-            <p class="scene-desc">แยกหลักสิบเป็น “ต้น” และหลักหน่วยเป็น “ใบ” โดยลากการ์ดหรือแตะแถวต้นที่ตรงกัน จากนั้นเรียงใบจากน้อยไปมาก</p>
           </div>
           <span class="counter-pill" id="m3Counter">จัดกลุ่มแล้ว 0/24 ใบ</span>
+        </div>
+
+        <div class="guide-cue">
+          <span class="cue-dot"></span>
+          <span id="m3GuideText">สิ่งที่ต้องทำตอนนี้ : ดูเลขหลักสิบของการ์ดสีชมพู แล้วแตะแถวต้น (1, 2 หรือ 3) เพื่อวางใบให้ครบ 24 ใบ</span>
         </div>
 
         <div class="deck-box" id="m3DeckBox">
@@ -1000,19 +1267,24 @@
         <div class="inline-feedback" id="m3Feedback"></div>
 
         <div class="scene-footer">
-          <button type="button" class="btn-secondary" id="btnM3Prev">← ย้อนกลับ</button>
-          <span class="footer-status" id="m3FooterStatus">จัดกลุ่มแล้ว 0/24 ใบ</span>
-          <button type="button" class="btn-primary" id="btnM3Next">ถัดไป (ภารกิจที่ 4) →</button>
+          <div class="footer-left">
+            <button type="button" class="btn-secondary" id="btnM3Prev">← ย้อนกลับ</button>
+          </div>
+          <div class="footer-center">
+            <button type="button" class="btn-skip" id="btnM3Skip">ข้าม</button>
+          </div>
+          <div class="footer-right">
+            <button type="button" class="btn-primary" id="btnM3Next">ถัดไป →</button>
+          </div>
         </div>
       </section>
 
-      <!-- ==================== SCENE 4: MISSION 4 (5 EXPLORATION QUESTIONS) ==================== -->
+      <!-- ==================== SCENE 4: MISSION 4 (5 QUESTIONS + 2s AUTO-NEXT) ==================== -->
       <section class="scene" id="scene4">
         <div class="scene-head">
           <div>
             <div class="eyebrow">ภารกิจที่ 4 จาก 4</div>
             <h2 class="scene-title">สำรวจและตอบคำถามจากแผนภาพ</h2>
-            <p class="scene-desc" id="m4SubDesc">แตะสำรวจข้อมูลบนแผนภาพจุดหรือแผนภาพต้น–ใบ แล้วเลือกคำตอบด้านล่าง</p>
           </div>
           <div class="m4-controls">
             <div class="mini-seg" id="m4Toggle">
@@ -1023,29 +1295,52 @@
           </div>
         </div>
 
+        <!-- Question Status Pills (shows which questions are done or skipped) -->
+        <div class="q-pills-bar" id="m4QPills"></div>
+
+        <div class="guide-cue">
+          <span class="cue-dot"></span>
+          <span id="m4GuideText">สิ่งที่ต้องทำตอนนี้ : สังเกตข้อมูลจากแผนภาพแล้วเลือกคำตอบที่ถูกต้องด้านล่าง</span>
+        </div>
+
         <div class="chart-frame" id="m4Diagram"></div>
 
         <div class="prompt-box">
           <p class="prompt-q" id="m4Question"></p>
           <div class="choice-grid" id="m4Choices"></div>
           <div class="inline-feedback" id="m4Feedback"></div>
+          <div id="m4RevealWrap" style="display:none;">
+            <button type="button" class="btn-reveal focus-pulse" id="btnM4Reveal">✓ ดูเฉลยคำตอบ</button>
+          </div>
         </div>
 
         <div class="scene-footer">
-          <button type="button" class="btn-secondary" id="btnM4Prev">← ย้อนกลับ</button>
-          <span class="footer-status" id="m4FooterStatus">คำถามที่ 1 จาก 5</span>
-          <button type="button" class="btn-primary" id="btnM4Next">ข้อถัดไป →</button>
+          <div class="footer-left">
+            <button type="button" class="btn-secondary" id="btnM4Prev">← ย้อนกลับ</button>
+          </div>
+          <div class="footer-center">
+            <button type="button" class="btn-skip" id="btnM4Skip">ข้าม</button>
+          </div>
+          <div class="footer-right">
+            <button type="button" class="btn-primary" id="btnM4Next">ถัดไป →</button>
+          </div>
         </div>
       </section>
 
-      <!-- ==================== SCENE 5: SUMMARY ==================== -->
+      <!-- ==================== SCENE 5: SUMMARY (ONLY KNOWLEDGE SUMMARY) ==================== -->
       <section class="scene" id="scene5">
         <div class="scene-head">
           <div>
-            <div class="eyebrow">สรุปสิ่งที่ค้นพบ</div>
+            <div class="eyebrow">สรุปความรู้</div>
             <h2 class="scene-title">เปรียบเทียบรูปแบบการนำเสนอข้อมูล (24 ค่า)</h2>
           </div>
-          <span class="counter-pill">ครบทุกภารกิจ</span>
+          <span class="counter-pill" id="sumPctBadge">สำเร็จ 0%</span>
+        </div>
+
+        <!-- Shows incomplete missions if user skipped any -->
+        <div class="incomplete-alert" id="sumIncompleteBox" style="display:none;">
+          <div class="incomplete-alert-title">⚠️ ยังมีภารกิจที่ยังไม่สำเร็จ (กดเพื่อย้อนกลับไปทำให้ครบ 100%)</div>
+          <div class="incomplete-links" id="sumIncompleteLinks"></div>
         </div>
 
         <div class="compare-grid">
@@ -1064,18 +1359,18 @@
         </div>
 
         <div class="summary-callout">
-          “การจัดระเบียบข้อมูลด้วยแผนภาพจุดและแผนภาพต้น–ใบช่วยให้เห็นความถี่ของข้อมูลซ้ำ (เช่น 15 นาที 3 คน, 22 นาที 5 คน และ 30 นาที 9 คน) รวมถึงการกระจายของข้อมูลทั้ง 24 ค่าได้อย่างชัดเจน”
-        </div>
-
-        <div class="explore-card">
-          <div class="explore-label">คำถามชวนคิดก่อนเข้าสู่ขั้น Explore</div>
-          <p class="explore-q">“แผนภาพต้น–ใบและแผนภาพจุดมีลักษณะและวิธีสร้างแตกต่างกันอย่างไร”</p>
+          <div class="summary-callout-title">สรุปความรู้</div>
+          <p>“การจัดระเบียบข้อมูลด้วยแผนภาพจุดและแผนภาพต้น–ใบช่วยให้เห็นความถี่ของข้อมูลซ้ำ (เช่น 15 นาที 3 คน, 22 นาที 5 คน และ 30 นาที 9 คน) รวมถึงการกระจายของข้อมูลทั้ง 24 ค่าได้อย่างชัดเจน”</p>
         </div>
 
         <div class="scene-footer">
-          <button type="button" class="btn-secondary" id="btnM5Prev">← ย้อนกลับ</button>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <div class="footer-left">
+            <button type="button" class="btn-secondary" id="btnM5Prev">← ย้อนกลับ</button>
+          </div>
+          <div class="footer-center">
             <button type="button" class="btn-secondary" id="btnReplay">เล่นอีกครั้ง</button>
+          </div>
+          <div class="footer-right">
             <button type="button" class="btn-primary" id="btnFinish">เสร็จสิ้นกิจกรรม</button>
           </div>
         </div>
@@ -1098,8 +1393,8 @@
   <!-- FINISH MODAL -->
   <div class="modal-overlay" id="finishModal" role="dialog" aria-modal="true">
     <div class="modal-box">
-      <h3>ทำกิจกรรมขั้น Engage สำเร็จ</h3>
-      <p>นักเรียนได้สำรวจ สร้างแผนภาพจุด สร้างแผนภาพต้น–ใบ และวิเคราะห์ความถี่ของข้อมูลทั้ง 24 ค่าครบถ้วนแล้ว พร้อมเข้าสู่ขั้น Explore ต่อไป</p>
+      <h3 id="finishModalTitle">ทำกิจกรรมสำเร็จ</h3>
+      <p id="finishModalDesc"></p>
       <div style="display:flex;justify-content:flex-end;gap:8px;">
         <button type="button" class="btn-secondary" id="btnModalReplay" style="height:38px;padding:0 16px;font-size:0.86rem;">เล่นอีกครั้ง</button>
         <button type="button" class="btn-primary" id="btnCloseFinish" style="height:38px;padding:0 18px;font-size:0.86rem;">ปิด</button>
@@ -1112,7 +1407,7 @@
       'use strict';
 
       /* =========================================================
-         1. SUBTLE WEB AUDIO ENGINE
+         1. DISTINCT WEB AUDIO ENGINE (CLEAR CORRECT vs WRONG SFX)
          ========================================================= */
       const AudioFX = {
         enabled: true, active: false, ctx: null,
@@ -1124,7 +1419,7 @@
           if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
           this.active = true;
         },
-        tone(freq, type, dur, vol = 0.06, delay = 0, endFreq = null) {
+        tone(freq, type, dur, vol = 0.08, delay = 0, endFreq = null) {
           if (!this.enabled || !this.active || !this.ctx) return;
           const t = this.ctx.currentTime + delay;
           const osc = this.ctx.createOscillator();
@@ -1139,11 +1434,25 @@
           osc.start(t); osc.stop(t + dur + 0.02);
         },
         click() { this.tone(520, 'sine', 0.045, 0.05, 0, 440); },
-        pop() { this.tone(420, 'sine', 0.065, 0.06, 0, 680); },
-        snap() { this.tone(620, 'triangle', 0.055, 0.07, 0, 880); },
-        whoosh() { this.tone(320, 'sine', 0.11, 0.04, 0, 560); },
-        chime() { this.tone(587.33, 'sine', 0.11, 0.065, 0); this.tone(880, 'sine', 0.18, 0.065, 0.07); },
-        complete() { this.tone(523.25, 'sine', 0.10, 0.06, 0); this.tone(659.25, 'sine', 0.10, 0.06, 0.08); this.tone(783.99, 'sine', 0.22, 0.07, 0.16); }
+        pop() { this.tone(440, 'sine', 0.065, 0.06, 0, 720); },
+        snap() { this.tone(660, 'triangle', 0.06, 0.08, 0, 990); },
+        whoosh() { this.tone(340, 'sine', 0.10, 0.04, 0, 580); },
+        correct() {
+          this.tone(523.25, 'triangle', 0.11, 0.10, 0);
+          this.tone(659.25, 'triangle', 0.11, 0.10, 0.07);
+          this.tone(783.99, 'triangle', 0.12, 0.11, 0.14);
+          this.tone(1046.5, 'sine',     0.24, 0.11, 0.21);
+        },
+        wrong() {
+          this.tone(210, 'sawtooth', 0.13, 0.07, 0,    165);
+          this.tone(160, 'sawtooth', 0.18, 0.07, 0.11, 115);
+        },
+        complete() {
+          this.tone(523.25, 'triangle', 0.11, 0.09, 0);
+          this.tone(659.25, 'triangle', 0.11, 0.09, 0.08);
+          this.tone(783.99, 'triangle', 0.12, 0.10, 0.16);
+          this.tone(1046.5, 'sine',     0.30, 0.11, 0.24);
+        }
       };
 
       /* =========================================================
@@ -1168,19 +1477,10 @@
         3: [0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 5]
       };
 
-      const STEP_LABELS = [
-        'เริ่มต้นกิจกรรม',
-        'ขั้นตอนที่ 1 จาก 5 • ภารกิจที่ 1 : สำรวจข้อมูล (24 คน)',
-        'ขั้นตอนที่ 2 จาก 5 • ภารกิจที่ 2 : สร้างแผนภาพจุด (10–35 นาที)',
-        'ขั้นตอนที่ 3 จาก 5 • ภารกิจที่ 3 : สร้างและเรียงแผนภาพต้น–ใบ',
-        'ขั้นตอนที่ 4 จาก 5 • ภารกิจที่ 4 : สำรวจและตอบคำถาม (5 ข้อ)',
-        'ขั้นตอนที่ 5 จาก 5 • สรุปสิ่งที่ค้นพบ'
-      ];
-
       const M4_QS = [
         {
           q: 'คำถามที่ 1 : ข้อมูลที่พบมากที่สุดคือเท่าใด',
-          sub: 'แตะเลือกกลุ่มจุด/ใบที่พบมากที่สุดบนแผนภาพ หรือเลือกคำตอบด้านล่าง',
+          guide: 'สังเกตตำแหน่งที่มีจุดซ้อนกันสูงที่สุด แล้วแตะบนแผนภาพหรือเลือกคำตอบด้านล่าง',
           choices: [
             { label: '15 นาที', val: '15' },
             { label: '22 นาที', val: '22' },
@@ -1190,12 +1490,12 @@
           correct: '30',
           tapDirect: true,
           hlValues: [30],
-          okMsg: 'ถูกต้อง ข้อมูลที่พบมากที่สุดคือ 30 นาที โดยมีจุดซ้อนกันสูงที่สุดถึง 9 จุด (และใบเลข 0 ในต้น 3 จำนวน 9 ใบ)',
-          hintMsg: 'ลองสังเกตตำแหน่งที่มีจุดเรียงซ้อนกันสูงที่สุดบนแผนภาพจุด หรือใบที่ปรากฏซ้ำมากที่สุดในแผนภาพต้น–ใบ'
+          okMsg: 'ถูกต้อง! ข้อมูลที่พบมากที่สุดคือ 30 นาที (จุดซ้อนกัน 9 จุด)',
+          hintMsg: 'ยังไม่ถูก ลองสังเกตตำแหน่งที่มีจุดเรียงซ้อนกันสูงที่สุดบนแผนภาพจุด หรือใบที่ซ้ำมากที่สุด'
         },
         {
           q: 'คำถามที่ 2 : มีนักเรียนที่รอซื้ออาหาร 15 นาทีกี่คน',
-          sub: 'แตะที่ตำแหน่ง 15 บนแผนภาพเพื่อดูความถี่ แล้วเลือกคำตอบ',
+          guide: 'นับจำนวนจุดเหนือเลข 15 (หรือใบเลข 5 ในต้น 1) แล้วเลือกคำตอบด้านล่าง',
           choices: [
             { label: '1 คน', val: '1' },
             { label: '3 คน', val: '3' },
@@ -1205,12 +1505,12 @@
           correct: '3',
           tapDirect: false,
           hlValues: [15],
-          okMsg: 'ถูกต้อง มีนักเรียนที่รอซื้ออาหาร 15 นาทีจำนวน 3 คน (จุด 3 จุดที่เลข 15 และใบเลข 5 ในต้น 1 จำนวน 3 ใบ)',
-          hintMsg: 'ลองนับจำนวนจุดที่อยู่เหนือเลข 15 บนเส้นจำนวน หรือจำนวนใบเลข 5 ในแถวต้น 1'
+          okMsg: 'ถูกต้อง! มีนักเรียนที่รอซื้ออาหาร 15 นาทีจำนวน 3 คน',
+          hintMsg: 'ยังไม่ถูก ลองนับจำนวนจุดที่อยู่เหนือเลข 15 บนเส้นจำนวน หรือจำนวนใบเลข 5 ในแถวต้น 1'
         },
         {
           q: 'คำถามที่ 3 : มีนักเรียนที่รอซื้ออาหาร 22 นาทีกี่คน',
-          sub: 'แตะที่ตำแหน่ง 22 บนแผนภาพเพื่อดูความถี่ แล้วเลือกคำตอบ',
+          guide: 'นับจำนวนจุดเหนือเลข 22 (หรือใบเลข 2 ในต้น 2) แล้วเลือกคำตอบด้านล่าง',
           choices: [
             { label: '3 คน', val: '3' },
             { label: '4 คน', val: '4' },
@@ -1220,12 +1520,12 @@
           correct: '5',
           tapDirect: false,
           hlValues: [22],
-          okMsg: 'ถูกต้อง มีนักเรียนที่รอซื้ออาหาร 22 นาทีจำนวน 5 คน (จุด 5 จุดที่เลข 22 และใบเลข 2 ในต้น 2 จำนวน 5 ใบ)',
-          hintMsg: 'ลองนับจำนวนจุดที่อยู่เหนือเลข 22 บนเส้นจำนวน หรือจำนวนใบเลข 2 ในแถวต้น 2'
+          okMsg: 'ถูกต้อง! มีนักเรียนที่รอซื้ออาหาร 22 นาทีจำนวน 5 คน',
+          hintMsg: 'ยังไม่ถูก ลองนับจำนวนจุดที่อยู่เหนือเลข 22 บนเส้นจำนวน หรือจำนวนใบเลข 2 ในแถวต้น 2'
         },
         {
           q: 'คำถามที่ 4 : มีนักเรียนที่รอซื้ออาหาร 30 นาทีกี่คน',
-          sub: 'แตะที่ตำแหน่ง 30 บนแผนภาพเพื่อดูความถี่ แล้วเลือกคำตอบ',
+          guide: 'นับจำนวนจุดเหนือเลข 30 (หรือใบเลข 0 ในต้น 3) แล้วเลือกคำตอบด้านล่าง',
           choices: [
             { label: '5 คน', val: '5' },
             { label: '7 คน', val: '7' },
@@ -1235,12 +1535,12 @@
           correct: '9',
           tapDirect: false,
           hlValues: [30],
-          okMsg: 'ถูกต้อง มีนักเรียนที่รอซื้ออาหาร 30 นาทีจำนวน 9 คน (จุดซ้อนกัน 9 จุดที่เลข 30 และใบเลข 0 ในต้น 3 จำนวน 9 ใบ)',
-          hintMsg: 'ลองนับจำนวนจุดที่อยู่เหนือเลข 30 หรือจำนวนใบเลข 0 ในแถวต้น 3'
+          okMsg: 'ถูกต้อง! มีนักเรียนที่รอซื้ออาหาร 30 นาทีจำนวน 9 คน',
+          hintMsg: 'ยังไม่ถูก ลองนับจำนวนจุดที่อยู่เหนือเลข 30 หรือจำนวนใบเลข 0 ในแถวต้น 3'
         },
         {
           q: 'คำถามที่ 5 : หากกำหนดเวลารอซื้ออาหารไม่เกิน 20 นาที จะมีนักเรียนอยู่ภายในเกณฑ์กี่คน',
-          sub: 'สังเกตข้อมูลทั้งหมดที่มีค่าน้อยกว่าหรือเท่ากับ 20 นาที (10–20 นาที) แล้วเลือกคำตอบ',
+          guide: 'นับข้อมูลทั้งหมดตั้งแต่ 20 นาทีลงไปทางซ้าย (ช่วง 10–20 นาที) แล้วเลือกคำตอบด้านล่าง',
           choices: [
             { label: '4 คน', val: '4' },
             { label: '5 คน', val: '5' },
@@ -1250,16 +1550,19 @@
           correct: '6',
           tapDirect: false,
           hlValues: [10, 12, 15, 18],
-          okMsg: 'ถูกต้อง “ไม่เกิน 20 นาที” ได้แก่ 10 (1 คน), 12 (1 คน), 15 (3 คน) และ 18 (1 คน) รวมทั้งหมด 6 คน (ตรงกับจำนวนใบทั้งหมดในแถวต้น 1)',
-          hintMsg: 'ลองนับจำนวนจุดทั้งหมดตั้งแต่เลข 20 ลงไปทางซ้าย (หรือนับจำนวนใบทั้งหมดในแถวต้น 1)'
+          okMsg: 'ถูกต้อง! “ไม่เกิน 20 นาที” ได้แก่ 10, 12, 15 (3 คน) และ 18 รวมทั้งหมด 6 คน',
+          hintMsg: 'ยังไม่ถูก ลองนับจำนวนจุดทั้งหมดตั้งแต่เลข 20 ลงไปทางซ้าย (หรือนับจำนวนใบทั้งหมดในแถวต้น 1)'
         }
       ];
 
       /* =========================================================
-         3. STATE (UNIQUE IDs FOR ALL 24 CARDS)
+         3. STATE & TRUE COMPLETION TRACKING
          ========================================================= */
       const state = {
         scene: 0,
+        visited: { 1: false, 2: false, 3: false, 4: false },
+        qVisited: Array(M4_QS.length).fill(false),
+        autoTimer: null,
         m1Revealed: Array(TOTAL_COUNT).fill(false),
         m1Collected: [],
         m2Cards: [],
@@ -1271,8 +1574,24 @@
         m3Sorted: { 1: false, 2: false, 3: false },
         m4View: 'dot',
         m4Idx: 0,
-        m4Solved: Array(M4_QS.length).fill(false)
+        m4Solved: Array(M4_QS.length).fill(false),
+        m4WrongCount: Array(M4_QS.length).fill(0)
       };
+
+      function clearAutoTimer() {
+        if (state.autoTimer) {
+          clearTimeout(state.autoTimer);
+          state.autoTimer = null;
+        }
+      }
+
+      function scheduleAutoAdvance(fn) {
+        clearAutoTimer();
+        state.autoTimer = setTimeout(() => {
+          state.autoTimer = null;
+          fn();
+        }, 2000);
+      }
 
       function resetM2State() {
         state.m2Cards = RAW_DATA.map((val, idx) => ({ id: 'dot-' + idx, val, placed: false }));
@@ -1292,7 +1611,71 @@
       resetM3State();
 
       /* =========================================================
-         4. ILLUSTRATIONS
+         4. COMPLETION CHECKERS (PERCENTAGE ONLY FROM PASSED TASKS)
+         ========================================================= */
+      function isM1Done() { return state.m1Collected.length === TOTAL_COUNT; }
+      function isM2Done() { return state.m2Cards.every(c => c.placed); }
+      function isM3Done() {
+        const allPlaced = state.m3Cards.every(c => c.placed);
+        if (!allPlaced) return false;
+        const total = state.m3Stems[1].length + state.m3Stems[2].length + state.m3Stems[3].length;
+        return total === TOTAL_COUNT && state.m3Sorted[1] && state.m3Sorted[2] && state.m3Sorted[3];
+      }
+      function isM4AllDone() { return state.m4Solved.every(Boolean); }
+
+      function getCompletionPercent() {
+        let completed = 0;
+        if (isM1Done()) completed++;
+        if (isM2Done()) completed++;
+        if (isM3Done()) completed++;
+        state.m4Solved.forEach(s => { if (s) completed++; });
+        // 8 total milestones (M1, M2, M3 + 5 questions in M4)
+        return Math.round((completed / 8) * 100);
+      }
+
+      function updateProgressUI() {
+        const pct = getCompletionPercent();
+        document.getElementById('progressFill').style.width = pct + '%';
+        document.getElementById('progressPercent').textContent = pct + '%';
+        document.querySelector('.progress-track').setAttribute('aria-valuenow', pct);
+
+        // Update Stepper Pills with Clear Done / Incomplete Status
+        const statuses = {
+          1: { done: isM1Done(), label: 'ภารกิจ 1' },
+          2: { done: isM2Done(), label: 'ภารกิจ 2' },
+          3: { done: isM3Done(), label: 'ภารกิจ 3' },
+          4: { done: isM4AllDone(), label: 'ภารกิจ 4' }
+        };
+
+        document.querySelectorAll('#stepDots .step-item').forEach(el => {
+          const s = Number(el.dataset.step);
+          el.classList.remove('active', 'done', 'incomplete');
+
+          if (s >= 1 && s <= 4) {
+            const st = statuses[s];
+            if (st.done) {
+              el.textContent = `✓ ${st.label}`;
+              el.classList.add('done');
+            } else if (state.visited[s] && state.scene !== s) {
+              el.textContent = `• ${st.label}`;
+              el.classList.add('incomplete');
+            } else {
+              el.textContent = st.label;
+            }
+          }
+          if (s === 5) {
+            el.textContent = pct === 100 ? '✓ สรุป' : 'สรุป';
+            if (pct === 100) el.classList.add('done');
+          }
+          if (s === state.scene) {
+            el.classList.remove('done', 'incomplete');
+            el.classList.add('active');
+          }
+        });
+      }
+
+      /* =========================================================
+         5. ILLUSTRATIONS
          ========================================================= */
       function renderIntroIllustration() {
         return `
@@ -1353,28 +1736,19 @@
       }
 
       /* =========================================================
-         5. NAVIGATION & PROGRESS
+         6. NAVIGATION
          ========================================================= */
       function goTo(n) {
+        clearAutoTimer();
         state.scene = Math.max(0, Math.min(5, n));
+        if (state.scene >= 1 && state.scene <= 4) {
+          state.visited[state.scene] = true;
+        }
         for (let i = 0; i <= 5; i++) {
           document.getElementById('scene' + i).classList.toggle('active', i === state.scene);
         }
 
-        const pct = Math.round((state.scene / 5) * 100);
-        document.getElementById('progressFill').style.width = pct + '%';
-        document.getElementById('progressPercent').textContent = pct + '%';
-        document.getElementById('progressLabel').textContent = STEP_LABELS[state.scene];
-        document.querySelector('.progress-track').setAttribute('aria-valuenow', pct);
-
-        document.querySelectorAll('#stepDots .step-item').forEach(el => {
-          const s = Number(el.dataset.step);
-          el.classList.remove('active', 'done');
-          if (s === state.scene) el.classList.add('active');
-          else if (s < state.scene) el.classList.add('done');
-        });
-
-        document.getElementById('btnTopBack').disabled = (state.scene === 0);
+        updateProgressUI();
 
         if (state.scene === 1) renderM1();
         if (state.scene === 2) renderM2();
@@ -1386,14 +1760,17 @@
       }
 
       /* =========================================================
-         6. MISSION 1: EXPLORE 24 CARDS
+         7. MISSION 1: EXPLORE 24 CARDS
          ========================================================= */
       function renderM1() {
+        const firstUnrevealed = state.m1Revealed.indexOf(false);
         const grid = document.getElementById('m1Grid');
+
         grid.innerHTML = RAW_DATA.map((val, i) => {
           const rev = state.m1Revealed[i];
+          const isCue = i === firstUnrevealed;
           return `
-            <button type="button" class="data-card ${rev ? 'revealed' : ''}" data-i="${i}">
+            <button type="button" class="data-card ${rev ? 'revealed' : ''} ${isCue ? 'next-cue focus-pulse' : ''}" data-i="${i}">
               <div class="card-avatar">${userIconSVG()}</div>
               <span class="card-id">คนที่ ${i + 1}</span>
               <span class="card-val">${rev ? val + ' นาที' : '—'}</span>
@@ -1408,43 +1785,48 @@
             state.m1Revealed[i] = true;
             state.m1Collected.push(RAW_DATA[i]);
             AudioFX.pop();
-            if (state.m1Collected.length === TOTAL_COUNT) AudioFX.complete();
+            if (isM1Done()) {
+              AudioFX.complete();
+              scheduleAutoAdvance(() => goTo(2));
+            }
+            updateProgressUI();
             renderM1();
           });
         });
 
         const count = state.m1Collected.length;
-        const done = count === TOTAL_COUNT;
+        const done = isM1Done();
         document.getElementById('m1Counter').textContent = `สำรวจแล้ว ${count}/${TOTAL_COUNT}`;
         document.getElementById('m1MiniBar').style.width = `${Math.round((count / TOTAL_COUNT) * 100)}%`;
 
         const tray = document.getElementById('m1Tray');
-        if (count === 0) {
-          tray.innerHTML = `<span style="font-size:0.84rem;color:var(--text-light);">ยังไม่มีข้อมูล แตะการ์ดด้านบนเพื่อเริ่มสำรวจ</span>`;
-        } else {
-          tray.innerHTML = state.m1Collected.map(v => `<span class="val-chip">${v}</span>`).join('');
-        }
+        tray.innerHTML = count === 0
+          ? `<span style="font-size:0.84rem;color:var(--text-light);">ยังไม่มีข้อมูล แตะการ์ดด้านบนเพื่อเริ่มสำรวจ</span>`
+          : state.m1Collected.map(v => `<span class="val-chip">${v}</span>`).join('');
 
+        const guide = document.getElementById('m1GuideText');
         const banner = document.getElementById('m1DoneBanner');
-        const status = document.getElementById('m1FooterStatus');
+        const nextBtn = document.getElementById('btnM1Next');
 
         if (done) {
+          guide.textContent = '✓ ภารกิจที่ 1 สำเร็จแล้ว! กดปุ่ม “ถัดไป →” หรือรอระบบเปลี่ยนหน้าอัตโนมัติ';
           banner.className = 'inline-feedback show ok';
-          banner.textContent = 'สำรวจข้อมูลครบทั้ง 24 คนแล้ว จะเห็นว่าข้อมูลจำนวนมากที่ยังไม่ได้จัดเรียงทำให้สังเกตความถี่ได้ยาก ไปจัดระเบียบด้วยแผนภาพจุดกันต่อ';
-          status.textContent = 'ภารกิจที่ 1 สำเร็จ (24/24)';
+          banner.textContent = '✓ สำรวจข้อมูลครบทั้ง 24 คนแล้ว กำลังไปภารกิจที่ 2 ใน 2 วินาที...';
+          nextBtn.classList.add('focus-pulse');
         } else {
+          guide.textContent = `สิ่งที่ต้องทำตอนนี้ : แตะการ์ดนักเรียนที่กระพริบ (เหลืออีก ${TOTAL_COUNT - count} คน)`;
           banner.className = 'inline-feedback';
-          status.textContent = `เปิดเผยข้อมูลแล้ว ${count}/${TOTAL_COUNT} คน (กดถัดไปเพื่อข้ามได้)`;
+          nextBtn.classList.remove('focus-pulse');
         }
       }
 
       /* =========================================================
-         7. MISSION 2: DOT PLOT BUILDER (10–35, 24 UNIQUE CARDS)
+         8. MISSION 2: DOT PLOT BUILDER (10–35, 24 UNIQUE CARDS)
          ========================================================= */
       function renderM2() {
         const placedCount = state.m2Cards.filter(c => c.placed).length;
         const remaining = state.m2Cards.filter(c => !c.placed);
-        const allPlaced = placedCount === TOTAL_COUNT;
+        const allPlaced = isM2Done();
 
         if (!allPlaced && !remaining.some(c => c.id === state.m2SelectedId)) {
           state.m2SelectedId = remaining[0].id;
@@ -1456,15 +1838,23 @@
         const deckBox = document.getElementById('m2DeckBox');
         const deckEl = document.getElementById('m2Deck');
         const selHint = document.getElementById('m2SelectHint');
+        const guide = document.getElementById('m2GuideText');
+        const nextBtn = document.getElementById('btnM2Next');
 
         if (allPlaced) {
           deckBox.style.display = 'none';
+          guide.textContent = '✓ วางครบ 24 จุดแล้ว! แตะกลุ่มจุดเพื่อสำรวจความถี่ หรือกดปุ่ม “ถัดไป →”';
+          nextBtn.classList.add('focus-pulse');
         } else {
           deckBox.style.display = 'block';
+          nextBtn.classList.remove('focus-pulse');
           const selCard = remaining.find(c => c.id === state.m2SelectedId);
-          selHint.textContent = selCard ? `กำลังเลือกการ์ด ${selCard.val} นาที → แตะเลข ${selCard.val} ด้านล่าง` : '';
+          selHint.textContent = selCard ? `เลือกการ์ด ${selCard.val} นาที` : '';
+          guide.textContent = selCard
+            ? `สิ่งที่ต้องทำตอนนี้ : ลากการ์ด ${selCard.val} นาที หรือแตะเลข ${selCard.val} บนเส้นจำนวนด้านล่าง`
+            : 'สิ่งที่ต้องทำตอนนี้ : เลือกการ์ดข้อมูลด้านบน';
           deckEl.innerHTML = remaining.map(c => `
-            <button type="button" class="num-card ${c.id === state.m2SelectedId ? 'selected' : ''}" data-id="${c.id}" data-val="${c.val}">
+            <button type="button" class="num-card ${c.id === state.m2SelectedId ? 'selected focus-pulse' : ''}" data-id="${c.id}" data-val="${c.val}">
               ${c.val}
             </button>
           `).join('');
@@ -1497,14 +1887,9 @@
         axisEl.querySelectorAll('.axis-tick').forEach(el => el.addEventListener('click', () => onTargetTap(Number(el.dataset.val))));
 
         const fb = document.getElementById('m2Feedback');
-        const status = document.getElementById('m2FooterStatus');
-
         if (allPlaced) {
-          status.textContent = 'จัดวางครบ 24 จุดสำเร็จ พร้อมไปภารกิจที่ 3';
           fb.className = 'inline-feedback show ok';
-          fb.textContent = 'จัดระเบียบข้อมูลครบ 24 จุดแล้ว! สังเกตความถี่ที่ชัดเจน: 15 นาที (3 จุด), 22 นาที (5 จุด) และ 30 นาที (9 จุด)';
-        } else {
-          status.textContent = `วางข้อมูลแล้ว ${placedCount}/${TOTAL_COUNT} จุด (กดถัดไปเพื่อข้ามได้)`;
+          fb.textContent = '✓ จัดระเบียบข้อมูลครบ 24 จุดแล้ว! กำลังไปภารกิจที่ 3 ใน 2 วินาที...';
         }
       }
 
@@ -1530,14 +1915,18 @@
           state.m2SelectedId = nextCard ? nextCard.id : null;
           fb.className = 'inline-feedback';
 
-          if (!nextCard) AudioFX.complete();
+          if (!nextCard) {
+            AudioFX.complete();
+            scheduleAutoAdvance(() => goTo(3));
+          }
+          updateProgressUI();
           renderM2();
         } else {
-          AudioFX.click();
+          AudioFX.wrong();
           const el = document.querySelector(`#m2Deck .num-card[data-id="${cardId}"]`);
           if (el) { el.classList.remove('rebound'); void el.offsetWidth; el.classList.add('rebound'); }
-          fb.className = 'inline-feedback show hint';
-          fb.textContent = `การ์ดใบนี้มีค่า ${card.val} นาที กรุณาวางให้ตรงกับตำแหน่ง ${card.val} บนเส้นจำนวน`;
+          fb.className = 'inline-feedback show err';
+          fb.textContent = `✕ วางผิดตำแหน่ง การ์ดใบนี้มีค่า ${card.val} นาที กรุณาวางให้ตรงกับเลข ${card.val} บนเส้นจำนวน`;
         }
       }
 
@@ -1598,27 +1987,20 @@
       }
 
       /* =========================================================
-         8. MISSION 3: STEM-AND-LEAF BUILDER (24 UNIQUE CARDS + SORT)
+         9. MISSION 3: STEM-AND-LEAF BUILDER (24 UNIQUE CARDS + SORT)
          ========================================================= */
-      function checkM3Complete() {
-        const allPlaced = state.m3Cards.every(c => c.placed);
-        if (!allPlaced) return false;
-        const totalLeaves = state.m3Stems[1].length + state.m3Stems[2].length + state.m3Stems[3].length;
-        if (totalLeaves !== TOTAL_COUNT) return false;
-        return state.m3Sorted[1] && state.m3Sorted[2] && state.m3Sorted[3];
-      }
-
       function renderM3() {
         const placedCount = state.m3Cards.filter(c => c.placed).length;
         const remaining = state.m3Cards.filter(c => !c.placed);
         const allPlaced = placedCount === TOTAL_COUNT;
+        const complete = isM3Done();
 
         if (!allPlaced && !remaining.some(c => c.id === state.m3SelectedId)) {
           state.m3SelectedId = remaining[0].id;
         }
 
         document.getElementById('m3Counter').textContent = allPlaced
-          ? (checkM3Complete() ? 'สร้างและเรียงครบ 24 ใบ' : 'จัดครบ 24 ใบ • รอเรียงใบ')
+          ? (complete ? 'สร้างและเรียงครบ 24 ใบ' : 'จัดครบ 24 ใบ • รอเรียงใบ')
           : `จัดกลุ่มแล้ว ${placedCount}/${TOTAL_COUNT} ใบ`;
         document.getElementById('m3RemainCount').textContent = remaining.length;
         document.getElementById('m3LeafTotal').textContent = placedCount;
@@ -1626,21 +2008,32 @@
         const deckBox = document.getElementById('m3DeckBox');
         const deckEl = document.getElementById('m3Deck');
         const previewEl = document.getElementById('m3SplitPreview');
+        const guide = document.getElementById('m3GuideText');
+        const nextBtn = document.getElementById('btnM3Next');
 
         if (allPlaced) {
           deckBox.style.display = 'none';
+          if (complete) {
+            guide.textContent = '✓ สร้างและเรียงแผนภาพต้น–ใบครบ 24 ใบแล้ว! กดปุ่ม “ถัดไป →” หรือรอเปลี่ยนหน้าอัตโนมัติ';
+            nextBtn.classList.add('focus-pulse');
+          } else {
+            guide.textContent = 'สิ่งที่ต้องทำตอนนี้ : กดปุ่มสีชมพู “เรียงใบจากน้อยไปมาก” ในแต่ละแถวให้ครบทั้ง 3 แถว';
+            nextBtn.classList.remove('focus-pulse');
+          }
         } else {
           deckBox.style.display = 'block';
+          nextBtn.classList.remove('focus-pulse');
           const sel = remaining.find(c => c.id === state.m3SelectedId);
           if (sel) {
             const s = Math.floor(sel.val / 10);
             const l = sel.val % 10;
             previewEl.innerHTML = `<span class="split-preview">ค่า ${sel.val} → <span class="tag-s">ต้น ${s}</span> | <span class="tag-l">ใบ ${l}</span></span>`;
+            guide.textContent = `สิ่งที่ต้องทำตอนนี้ : การ์ด ${sel.val} มีหลักสิบเป็น ${s} → แตะแถว “ต้น ${s}” ด้านล่างเพื่อวางใบ ${l}`;
           } else {
             previewEl.innerHTML = '';
           }
           deckEl.innerHTML = remaining.map(c => `
-            <button type="button" class="num-card ${c.id === state.m3SelectedId ? 'selected' : ''}" data-id="${c.id}" data-val="${c.val}">
+            <button type="button" class="num-card ${c.id === state.m3SelectedId ? 'selected focus-pulse' : ''}" data-id="${c.id}" data-val="${c.val}">
               ${c.val}
             </button>
           `).join('');
@@ -1667,7 +2060,7 @@
                       ? `<span style="font-size:0.8rem;color:var(--text-light);">แตะหรือวางการ์ดช่วง ${ranges[stem]} ที่นี่</span>`
                       : items.map(it => `<button type="button" class="leaf-btn" data-leafval="${it.val}" data-stem="${stem}" data-leaf="${it.leaf}">${it.leaf}</button>`).join('')}
                   </div>
-                  ${showSortBtn ? `<button type="button" class="btn-primary btn-small" data-sortstem="${stem}">เรียงใบจากน้อยไปมาก</button>` : ''}
+                  ${showSortBtn ? `<button type="button" class="btn-primary btn-small focus-pulse" data-sortstem="${stem}">เรียงใบจากน้อยไปมาก</button>` : ''}
                   ${allPlaced && isSorted ? `<span class="sort-badge">เรียงแล้ว ✓</span>` : ''}
                 </div>
               </td>
@@ -1702,26 +2095,23 @@
             const stem = Number(btn.dataset.sortstem);
             state.m3Stems[stem].sort((a, b) => a.leaf - b.leaf);
             state.m3Sorted[stem] = true;
-            AudioFX.whoosh();
-            if (checkM3Complete()) AudioFX.complete();
+            AudioFX.snap();
+            if (isM3Done()) {
+              AudioFX.complete();
+              scheduleAutoAdvance(() => goTo(4));
+            }
+            updateProgressUI();
             renderM3();
           });
         });
 
-        const complete = checkM3Complete();
         const fb = document.getElementById('m3Feedback');
-        const status = document.getElementById('m3FooterStatus');
-
         if (complete) {
-          status.textContent = 'สร้างและเรียงแผนภาพต้น–ใบครบ 24 ใบสำเร็จ';
           fb.className = 'inline-feedback show ok';
-          fb.textContent = 'สร้างแผนภาพต้น–ใบครบ 24 ใบและเรียงใบจากน้อยไปมากถูกต้องแล้ว กดปุ่มถัดไปเพื่อเข้าสู่ภารกิจที่ 4 ได้ทันที';
+          fb.textContent = '✓ สร้างและเรียงแผนภาพต้น–ใบครบ 24 ใบแล้ว! กำลังไปภารกิจที่ 4 ใน 2 วินาที...';
         } else if (allPlaced) {
-          status.textContent = 'กดปุ่ม “เรียงใบจากน้อยไปมาก” ในแต่ละแถว (หรือกดถัดไปเพื่อข้ามได้)';
           fb.className = 'inline-feedback show hint';
           fb.textContent = 'จัดกลุ่มข้อมูลครบ 24 ใบแล้ว กดปุ่ม “เรียงใบจากน้อยไปมาก” ในแต่ละแถวต้นเพื่อเรียงลำดับ';
-        } else {
-          status.textContent = `จัดกลุ่มแล้ว ${placedCount}/${TOTAL_COUNT} ใบ (กดถัดไปเพื่อข้ามได้)`;
         }
       }
 
@@ -1740,13 +2130,14 @@
 
           const nextCard = state.m3Cards.find(c => !c.placed);
           state.m3SelectedId = nextCard ? nextCard.id : null;
+          updateProgressUI();
           renderM3();
         } else {
-          AudioFX.click();
+          AudioFX.wrong();
           const el = document.querySelector(`#m3Deck .num-card[data-id="${cardId}"]`);
           if (el) { el.classList.remove('rebound'); void el.offsetWidth; el.classList.add('rebound'); }
-          fb.className = 'inline-feedback show hint';
-          fb.textContent = `ข้อมูล ${card.val} นาที มีหลักสิบเป็นเลข ${correctStem} จึงต้องนำไปวางในแถว “ต้น ${correctStem}”`;
+          fb.className = 'inline-feedback show err';
+          fb.textContent = `✕ วางผิดแถว ข้อมูล ${card.val} นาที มีหลักสิบเป็นเลข ${correctStem} จึงต้องวางในแถว “ต้น ${correctStem}”`;
         }
       }
 
@@ -1807,7 +2198,7 @@
       }
 
       /* =========================================================
-         9. MISSION 4: 5 EXPLORATION QUESTIONS
+         10. MISSION 4: 5 QUESTIONS (GREEN/RED + 3-WRONG REVEAL + 2s AUTO-NEXT)
          ========================================================= */
       function buildReadOnlyDotPlot(hlVals = [], dimOthers = false) {
         let cols = '', axis = '';
@@ -1817,8 +2208,8 @@
           const isDim = dimOthers && hlVals.length > 0 && !isHL;
           let dots = '';
           for (let k = 0; k < cnt; k++) dots += `<div class="dot-node"></div>`;
-          cols += `<div class="dot-col ${isHL ? 'selected-col' : ''} ${isDim ? 'dimmed' : ''}" data-v="${v}"><div class="dot-stack">${dots}</div></div>`;
-          axis += `<button type="button" class="axis-tick ${isHL ? 'active' : ''}" data-v="${v}">${v}</button>`;
+          cols += `<div class="dot-col ${isHL ? 'correct-col' : ''} ${isDim ? 'dimmed' : ''}" data-v="${v}"><div class="dot-stack">${dots}</div></div>`;
+          axis += `<button type="button" class="axis-tick ${isHL ? 'correct-tick' : ''}" data-v="${v}">${v}</button>`;
         }
         return `
           <div class="scroll-hint">↔ เลื่อนซ้าย–ขวาเพื่อดูเส้นจำนวน 10–35 นาที</div>
@@ -1837,7 +2228,7 @@
         const cls = (val) => {
           const isHL = hlVals.includes(val);
           const isDim = dimOthers && hlVals.length > 0 && !isHL;
-          return `${isHL ? 'selected' : ''} ${isDim ? 'dimmed' : ''}`;
+          return `${isHL ? 'correct-leaf' : ''} ${isDim ? 'dimmed' : ''}`;
         };
         return `
           <table class="stem-table" aria-label="แผนภาพต้น–ใบ">
@@ -1858,17 +2249,49 @@
         `;
       }
 
+      function advanceM4() {
+        clearAutoTimer();
+        if (state.m4Idx < M4_QS.length - 1) {
+          state.m4Idx++;
+          renderM4();
+        } else {
+          goTo(5);
+        }
+      }
+
       function renderM4() {
+        state.qVisited[state.m4Idx] = true;
         const q = M4_QS[state.m4Idx];
         const solved = state.m4Solved[state.m4Idx];
+        const wrongCount = state.m4WrongCount[state.m4Idx];
 
+        updateProgressUI();
         document.getElementById('m4Counter').textContent = `คำถาม ${state.m4Idx + 1}/${M4_QS.length}`;
-        document.getElementById('m4FooterStatus').textContent = `ภารกิจที่ 4 : คำถามที่ ${state.m4Idx + 1} จาก ${M4_QS.length}`;
         document.getElementById('m4Question').textContent = q.q;
-        document.getElementById('m4SubDesc').textContent = q.sub;
+        document.getElementById('m4GuideText').textContent = solved
+          ? '✓ ตอบถูกต้องแล้ว! กำลังไปข้อถัดไป หรือกดปุ่ม “ถัดไป →” ได้เลย'
+          : `สิ่งที่ต้องทำตอนนี้ : ${q.guide}`;
+        document.getElementById('btnM4Next').textContent = state.m4Idx < M4_QS.length - 1 ? 'ถัดไป →' : 'สรุป →';
+        document.getElementById('btnM4Next').classList.toggle('focus-pulse', solved);
 
-        const nextBtn = document.getElementById('btnM4Next');
-        nextBtn.textContent = state.m4Idx < M4_QS.length - 1 ? 'ข้อถัดไป →' : 'ไปหน้าสรุป →';
+        // Render Q1-Q5 status pills
+        const pillsEl = document.getElementById('m4QPills');
+        pillsEl.innerHTML = M4_QS.map((_, idx) => {
+          const isCur = idx === state.m4Idx;
+          const isDone = state.m4Solved[idx];
+          const isSkipped = state.qVisited[idx] && !isDone && !isCur;
+          const cls = isCur ? 'active' : (isDone ? 'done' : (isSkipped ? 'incomplete' : ''));
+          const icon = isDone ? '✓ ' : (isSkipped ? '• ' : '');
+          return `<button type="button" class="q-pill-btn ${cls}" data-qidx="${idx}">${icon}ข้อ ${idx + 1}</button>`;
+        }).join('');
+        pillsEl.querySelectorAll('.q-pill-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            clearAutoTimer();
+            AudioFX.click();
+            state.m4Idx = Number(btn.dataset.qidx);
+            renderM4();
+          });
+        });
 
         document.querySelectorAll('#m4Toggle button').forEach(b => {
           b.classList.toggle('active', b.dataset.view === state.m4View);
@@ -1899,7 +2322,7 @@
         const choicesEl = document.getElementById('m4Choices');
         choicesEl.innerHTML = q.choices.map(c => `
           <button type="button" class="choice-btn ${solved && c.val === q.correct ? 'is-correct' : ''}" data-val="${c.val}" ${solved && c.val !== q.correct ? 'disabled' : ''}>
-            ${c.label}
+            ${solved && c.val === q.correct ? '✓ ' + c.label : c.label}
           </button>
         `).join('');
 
@@ -1908,11 +2331,15 @@
         });
 
         const fb = document.getElementById('m4Feedback');
+        const revealWrap = document.getElementById('m4RevealWrap');
+
         if (solved) {
           fb.className = 'inline-feedback show ok';
-          fb.textContent = q.okMsg;
+          fb.textContent = `✓ ${q.okMsg} (กำลังไปหน้าถัดไปใน 2 วินาที...)`;
+          revealWrap.style.display = 'none';
         } else {
           fb.className = 'inline-feedback';
+          revealWrap.style.display = wrongCount >= 3 ? 'block' : 'none';
         }
       }
 
@@ -1920,22 +2347,75 @@
         if (state.m4Solved[state.m4Idx]) return;
         const q = M4_QS[state.m4Idx];
         const fb = document.getElementById('m4Feedback');
+        const revealWrap = document.getElementById('m4RevealWrap');
+
         if (val === q.correct) {
           state.m4Solved[state.m4Idx] = true;
-          AudioFX.chime();
+          AudioFX.correct();
+          updateProgressUI();
           renderM4();
+          scheduleAutoAdvance(advanceM4);
         } else {
-          AudioFX.click();
-          if (btnEl) { btnEl.classList.remove('is-wrong'); void btnEl.offsetWidth; btnEl.classList.add('is-wrong'); }
-          fb.className = 'inline-feedback show hint';
-          fb.textContent = q.hintMsg;
+          state.m4WrongCount[state.m4Idx]++;
+          const count = state.m4WrongCount[state.m4Idx];
+          AudioFX.wrong();
+
+          if (btnEl) {
+            btnEl.classList.remove('is-wrong');
+            void btnEl.offsetWidth;
+            btnEl.classList.add('is-wrong');
+          }
+
+          fb.className = 'inline-feedback show err';
+          fb.textContent = `✕ ${q.hintMsg} (ตอบผิด ${count} ครั้ง)`;
+
+          if (count >= 3) {
+            revealWrap.style.display = 'block';
+          }
         }
       }
 
+      function revealM4Answer() {
+        state.m4Solved[state.m4Idx] = true;
+        AudioFX.correct();
+        updateProgressUI();
+        renderM4();
+        scheduleAutoAdvance(advanceM4);
+      }
+
       /* =========================================================
-         10. SUMMARY
+         11. SUMMARY (SHOWS ANY INCOMPLETE MISSIONS)
          ========================================================= */
       function renderSummary() {
+        const pct = getCompletionPercent();
+        document.getElementById('sumPctBadge').textContent = `สำเร็จ ${pct}%`;
+
+        // Build incomplete checklist if < 100%
+        const missing = [];
+        if (!isM1Done()) missing.push({ label: 'ภารกิจ 1 : สำรวจข้อมูล', action: () => goTo(1) });
+        if (!isM2Done()) missing.push({ label: 'ภารกิจ 2 : แผนภาพจุด', action: () => goTo(2) });
+        if (!isM3Done()) missing.push({ label: 'ภารกิจ 3 : แผนภาพต้น–ใบ', action: () => goTo(3) });
+        state.m4Solved.forEach((ok, idx) => {
+          if (!ok) missing.push({ label: `ภารกิจ 4 : คำถามข้อ ${idx + 1}`, action: () => { state.m4Idx = idx; goTo(4); } });
+        });
+
+        const alertBox = document.getElementById('sumIncompleteBox');
+        const linksEl = document.getElementById('sumIncompleteLinks');
+        if (missing.length > 0) {
+          alertBox.style.display = 'block';
+          linksEl.innerHTML = '';
+          missing.forEach(item => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'jump-fix-btn';
+            b.textContent = `← กลับไปทำ ${item.label}`;
+            b.addEventListener('click', () => { AudioFX.click(); item.action(); });
+            linksEl.appendChild(b);
+          });
+        } else {
+          alertBox.style.display = 'none';
+        }
+
         document.getElementById('sumRaw').innerHTML = RAW_DATA.map(v =>
           `<span class="val-chip" style="font-size:0.78rem;padding:2px 8px;">${v}</span>`
         ).join('');
@@ -1967,20 +2447,23 @@
       }
 
       /* =========================================================
-         11. HINTS & RESET
+         12. HINTS & RESET
          ========================================================= */
       function getHint() {
         if (state.scene === 0) return 'กดปุ่ม “เริ่มกิจกรรม” เพื่อเริ่มสำรวจข้อมูลนักเรียนทั้ง 24 คน';
-        if (state.scene === 1) return 'แตะการ์ดนักเรียนที่ยังเป็นเครื่องหมาย — เพื่อเปิดเผยข้อมูล (หรือกดปุ่มถัดไปเพื่อข้ามไปภารกิจที่ 2 ได้)';
+        if (state.scene === 1) return 'แตะการ์ดนักเรียนที่ยังเป็นเครื่องหมาย — เพื่อเปิดเผยข้อมูล (หากกดข้าม เปอร์เซ็นต์จะยังไม่ขึ้น สามารถย้อนกลับมาทำได้)';
         if (state.scene === 2) return 'ลากการ์ดตัวเลขไปวางบนเส้นจำนวน 10–35 หรือแตะการ์ดที่ต้องการแล้วแตะตัวเลขเดียวกันบนเส้นจำนวน';
         if (state.scene === 3) return 'ดูเลขหลักสิบของการ์ดแล้ววางลงแถวต้น (1, 2 หรือ 3) เมื่อครบ 24 ใบให้กดปุ่ม “เรียงใบจากน้อยไปมาก” ทุกแถว';
         if (state.scene === 4) return M4_QS[state.m4Idx].hintMsg;
-        return 'ทำกิจกรรมครบทุกขั้นตอนแล้ว สามารถกดเสร็จสิ้นกิจกรรมหรือเล่นอีกครั้งได้';
+        return 'สามารถตรวจสอบภารกิจที่ยังไม่สำเร็จและกดย้อนกลับไปทำให้ครบ 100% ได้';
       }
 
       function resetAll() {
+        clearAutoTimer();
         AudioFX.click();
         state.scene = 0;
+        state.visited = { 1: false, 2: false, 3: false, 4: false };
+        state.qVisited = Array(M4_QS.length).fill(false);
         state.m1Revealed = Array(TOTAL_COUNT).fill(false);
         state.m1Collected = [];
         resetM2State();
@@ -1988,6 +2471,7 @@
         state.m4View = 'dot';
         state.m4Idx = 0;
         state.m4Solved = Array(M4_QS.length).fill(false);
+        state.m4WrongCount = Array(M4_QS.length).fill(0);
 
         document.getElementById('m2Feedback').className = 'inline-feedback';
         document.getElementById('m3Feedback').className = 'inline-feedback';
@@ -1997,7 +2481,7 @@
       }
 
       /* =========================================================
-         12. INIT & EVENT BINDING
+         13. INIT & EVENT BINDING
          ========================================================= */
       function init() {
         document.getElementById('introIllustration').innerHTML = renderIntroIllustration();
@@ -2008,7 +2492,7 @@
           goTo(1);
         });
 
-        // Clickable Stepper Pills (Jump directly to any mission)
+        // Clickable Stepper Pills
         document.querySelectorAll('#stepDots .step-item').forEach(btn => {
           btn.addEventListener('click', () => {
             AudioFX.unlock();
@@ -2017,34 +2501,37 @@
           });
         });
 
-        // Mission 1 Nav
+        // Mission 1 Nav (Back / Skip / Next)
         document.getElementById('btnM1Prev').addEventListener('click', () => { AudioFX.click(); goTo(0); });
+        document.getElementById('btnM1Skip').addEventListener('click', () => { AudioFX.whoosh(); goTo(2); });
         document.getElementById('btnM1Next').addEventListener('click', () => { AudioFX.whoosh(); goTo(2); });
 
-        // Mission 2 Nav
+        // Mission 2 Nav (Back / Skip / Next)
         document.getElementById('btnM2Prev').addEventListener('click', () => { AudioFX.click(); goTo(1); });
+        document.getElementById('btnM2Skip').addEventListener('click', () => { AudioFX.whoosh(); goTo(3); });
         document.getElementById('btnM2Next').addEventListener('click', () => { AudioFX.whoosh(); goTo(3); });
 
-        // Mission 3 Nav
+        // Mission 3 Nav (Back / Skip / Next)
         document.getElementById('btnM3Prev').addEventListener('click', () => { AudioFX.click(); goTo(2); });
+        document.getElementById('btnM3Skip').addEventListener('click', () => { AudioFX.whoosh(); goTo(4); });
         document.getElementById('btnM3Next').addEventListener('click', () => { AudioFX.whoosh(); goTo(4); });
 
-        // Mission 4 Nav
+        // Mission 4 Nav (Back / Skip / Next / Reveal)
         document.getElementById('btnM4Prev').addEventListener('click', () => {
+          clearAutoTimer();
           AudioFX.click();
           if (state.m4Idx > 0) { state.m4Idx--; renderM4(); }
           else goTo(3);
         });
-        document.getElementById('btnM4Next').addEventListener('click', () => {
-          if (state.m4Idx < M4_QS.length - 1) {
-            AudioFX.click();
-            state.m4Idx++;
-            renderM4();
-          } else {
-            AudioFX.complete();
-            goTo(5);
-          }
+        document.getElementById('btnM4Skip').addEventListener('click', () => {
+          AudioFX.whoosh();
+          advanceM4();
         });
+        document.getElementById('btnM4Next').addEventListener('click', () => {
+          AudioFX.click();
+          advanceM4();
+        });
+        document.getElementById('btnM4Reveal').addEventListener('click', revealM4Answer);
 
         // Mission 5 Nav
         document.getElementById('btnM5Prev').addEventListener('click', () => { AudioFX.click(); goTo(4); });
@@ -2067,12 +2554,6 @@
           document.getElementById('icoSoundOn').style.display = AudioFX.enabled ? 'block' : 'none';
           document.getElementById('icoSoundOff').style.display = AudioFX.enabled ? 'none' : 'block';
           if (AudioFX.enabled) AudioFX.click();
-        });
-
-        document.getElementById('btnTopBack').addEventListener('click', () => {
-          AudioFX.click();
-          if (state.scene === 4 && state.m4Idx > 0) { state.m4Idx--; renderM4(); }
-          else if (state.scene > 0) goTo(state.scene - 1);
         });
 
         document.getElementById('btnHint').addEventListener('click', () => {
@@ -2100,7 +2581,12 @@
         });
 
         document.getElementById('btnFinish').addEventListener('click', () => {
+          const pct = getCompletionPercent();
           AudioFX.complete();
+          document.getElementById('finishModalTitle').textContent = pct === 100 ? 'ทำกิจกรรมสำเร็จครบ 100%!' : `ความคืบหน้าปัจจุบัน ${pct}%`;
+          document.getElementById('finishModalDesc').textContent = pct === 100
+            ? 'นักเรียนทำภารกิจสำรวจ สร้างแผนภาพจุด สร้างแผนภาพต้น–ใบ และตอบคำถามครบทุกข้อเรียบร้อยแล้ว'
+            : 'ยังมีบางภารกิจที่กดข้ามไว้ นักเรียนสามารถปิดหน้าต่างนี้แล้วย้อนกลับไปทำให้ครบ 100% ได้ตลอดเวลา';
           document.getElementById('finishModal').classList.add('open');
         });
         document.getElementById('btnCloseFinish').addEventListener('click', () => {
@@ -2118,8 +2604,6 @@
             if (e.target === e.currentTarget) e.currentTarget.classList.remove('open');
           });
         });
-
-        document.getElementById('btnTopBack').disabled = true;
       }
 
       window.addEventListener('DOMContentLoaded', init);
